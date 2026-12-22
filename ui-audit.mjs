@@ -75,7 +75,7 @@ export async function inspect({ p, a, s, state, base, browser, id }) {
     ],
     [await browser.newPage(), "guest", ["login", "register", "admin", "forgot", "reset/demo"]],
   ];
-  const widths = [320, 360, 390, 520, 741, 768, 820, 1024, 1280, 1440];
+  const widths = [320, 360, 390, 520, 741, 768, 820, 1024, 1280, 1366, 1440, 1920];
   const flaws = [],
     errors = [];
   await Promise.all(

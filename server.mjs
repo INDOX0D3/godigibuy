@@ -1,3 +1,6 @@
+import { marketReader } from "./read-model.mjs";
+import { validMedia } from "./media.mjs";
+import { createHash } from "node:crypto";
 import { defaults } from "./limits.js";
 import { validInfo, shopStatus, warnShops, reputation } from "./shopHours.js";
 import { due, settleDeliveries } from "./orders.js";
@@ -191,8 +194,7 @@ setInterval(() => {
     console.error("Discussion cleanup failed", err.message);
   }
 }, 60000).unref();
-const sessions = new Map(),
-  failures = new Map();
+const sessions = new Map();
 function session(req, res, user) {
   if (req.sid) sessions.delete(req.sid);
   const sid = randomBytes(32).toString("hex");
@@ -206,8 +208,9 @@ function session(req, res, user) {
   });
 }
 setInterval(() => {
-  for (const map of [sessions, failures])
-    for (const [k, v] of map) if (v.expires < Date.now()) map.delete(k);
+  for (const [key, value] of sessions) if (value.expires < Date.now()) sessions.delete(key);
+  try { query("DELETE FROM login_limits WHERE expires < ?").run(Date.now()); }
+  catch { console.warn("Penjadwalan ulang pembersihan batas login."); }
 }, 60000).unref();
 const generalLifetime = 14 * 86400000;
 function expiredGeneral(r, cutoff) {
@@ -241,8 +244,9 @@ function pruneGeneral(state, cutoff) {
   }
   return changed;
 }
-function currentMarket() {
-  const snapshot = load(),
+const readMarket = marketReader(db);
+function currentMarket(readOnly = false) {
+  const snapshot = readOnly ? readMarket() : load(),
     now = Date.now(), cutoff = now - generalLifetime;
   if (!snapshot.rooms.some((r) => due(r, now) || expiredGeneral(r, cutoff))) return snapshot;
   return transaction(() => {
@@ -297,7 +301,7 @@ app.use(
       /(?:^|;\s*)sp_session=([0-9a-f]{64})/,
     )?.[1];
     const current = sessions.get(req.sid);
-    req.data = currentMarket();
+    req.data = currentMarket(req.method === "GET" && req.originalUrl === "/api");
     if (
       current?.expires > Date.now() &&
       !req.data.blocked.includes(current.user.name)
@@ -317,17 +321,12 @@ function touchSeller(name) {
 }
 app.post("/api/login", (req, res) => {
   const name = clean(req.body.name, 254).replace(/^@/, "");
-  const key = name.toLowerCase(),
-    fail = failures.get(key);
-  check(
-    !fail || fail.count < 8 || fail.expires < Date.now(),
-    "Terlalu banyak percobaan. Coba lagi dalam satu menit.",
-    429,
-  );
   const row = query("SELECT * FROM users WHERE name=? OR email=?").get(
-    stores.find((s) => username(s) === username(name)) || name,
-    name,
-  );
+    stores.find((s) => username(s) === username(name)) || name, name);
+  const key = createHash("sha256").update((row?.name || name).toLowerCase()).digest("hex");
+  const fail = query("SELECT attempts AS count,expires FROM login_limits WHERE identity_hash=?").get(key);
+  check(!fail || fail.count < 8 || fail.expires < Date.now(),
+    "Terlalu banyak percobaan. Coba lagi dalam satu menit.",429);
   const digest = passwordHash(
     String(req.body.password || "").slice(0, 128),
     row?.salt || "missing",
@@ -337,17 +336,18 @@ app.post("/api/login", (req, res) => {
     !timingSafeEqual(Buffer.from(digest), Buffer.from(row.hash)) ||
     req.data.blocked.includes(row.name)
   ) {
-    failures.set(key, {
-      count: (fail?.expires > Date.now() ? fail.count : 0) + 1,
-      expires: Date.now() + 60000,
-    });
+    const now = Date.now();
+    query(`INSERT INTO login_limits VALUES(?,1,?)
+      ON CONFLICT(identity_hash) DO UPDATE SET
+        attempts=CASE WHEN expires > ? THEN attempts+1 ELSE 1 END,
+        expires=excluded.expires`).run(key,now+60000,now);
     return res.status(401).json({
       error: "Akun atau password tidak sesuai, atau akun dinonaktifkan.",
     });
   }
   const user = { name: row.name, role: row.role };
   if (row.role === "seller") touchSeller(row.name);
-  failures.delete(key);
+  if (fail) query("DELETE FROM login_limits WHERE identity_hash=?").run(key);
   session(req, res, user);
   res.json(user);
 });
@@ -384,10 +384,20 @@ function maskedReviewer(buyer) {
   if (chars.length < 2) return "@***";
   return "@" + chars[0] + "***" + (chars.length > 3 ? chars.at(-1) : "");
 }
-function view(d, user, reloadPreview = false) {
+function presence(d, all) {
+  const shops = new Set([...stores, ...all.filter(u=>u.role==="seller").map(u=>u.name)]);
+  const now = Date.now();
+  return {
+    shopStatus:Object.fromEntries([...shops].map(s=>[s,shopStatus(d,s,now)])),
+    onlineStores:[...new Set(Array.from(sessions.values())
+      .filter(({user:u,expires}) => u.role==="seller" && expires>now &&
+        now-d.sellerActivity[u.name]<120000 && !d.blocked.includes(u.name))
+      .map(({user:u}) => u.name))]
+  };
+}
+function view(d, user, reloadPreview = false, all = accounts(), live = presence(d,all)) {
   const name = user?.name,
     admin = user?.role === "admin",
-    all = accounts(),
     bank = d.bankRecords[name];
   return {
     user: user ? { ...user, ...mail.account(name) } : null,
@@ -424,16 +434,9 @@ function view(d, user, reloadPreview = false) {
       : [],
     buyers: user?.role === "buyer" ? [name] : [],
     shopInfo: d.shopInfo || {},
-    shopStatus: Object.fromEntries(
-      [...new Set([...stores, ...all.filter(u => u.role === "seller").map(u => u.name)])]
-        .map(s => [s, shopStatus(d, s)]),
-    ),
+    ...live,
     shopPhotos: d.shopPhotos || {},
     sellerActivity: d.sellerActivity,
-    onlineStores: [...new Set(Array.from(sessions.values())
-      .filter(({user:u,expires}) => u.role==="seller" && expires>Date.now() &&
-        Date.now()-d.sellerActivity[u.name]<120000 && !d.blocked.includes(u.name))
-      .map(({user:u}) => u.name))],
     blocked: admin ? d.blocked : d.blocked.filter(n => !all.some(u => u.role === "buyer" && u.name === n)),
     products: d.products.filter(
       (p) =>
@@ -496,7 +499,22 @@ if (syncIndex >= 0) {
   } finally { db.close(); }
   process.exit(0);
 }
-app.get("/api", (req, res) => res.json(view(req.data, req.user, req.get("X-SilkPort-Reload") === "1")));
+// Only skip unchanged projections. Never cache a response body across users.
+const revisions = new WeakMap();
+app.get("/api", (req, res) => {
+  const previous = req.get("X-SilkPort-State");
+  const reload = req.get("X-SilkPort-Reload") === "1";
+  if (!previous || reload || (liveQris && req.user?.role === "buyer"))
+    return res.json(view(req.data, req.user, reload));
+  const all = accounts(), live = presence(req.data, all);
+  if (!revisions.has(req.data)) revisions.set(req.data, randomUUID());
+  const stamp = createHash("sha256").update(JSON.stringify([
+    revisions.get(req.data), req.user, live
+  ])).digest("base64url");
+  res.set("X-SilkPort-State", stamp);
+  if (previous === stamp) return res.status(204).end();
+  res.json(view(req.data, req.user, false, all, live));
+});
 app.get("/api/file/:id", (req, res) => {
   const url = "/api/file/" + req.params.id;
   const f = query("SELECT * FROM files WHERE id=?").get(req.params.id);
@@ -577,7 +595,7 @@ app.post("/api/upload", (req, res) => {
   check(match, "Format tidak didukung.");
   const bytes = Buffer.from(match[2], "base64"),
     id = randomUUID();
-  check(bytes.length > 0 && bytes.length <= 5242880, "Batas file 5 MB.");
+  check(validMedia(bytes, match[1]), "Periksa format dan ukuran berkas. Maksimal 5 MB dan 40 megapiksel untuk gambar.");
   query("INSERT INTO files VALUES(?,?,?,?)").run(
     id,
     req.user.name,

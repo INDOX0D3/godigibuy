@@ -36,3 +36,11 @@ Semua usulan menunggu persetujuan. Centang hanya setelah ada hasil uji, tanggal,
 - [x] FIN-02 pengecekan ulang admin untuk pembayaran terverifikasi yang gagal dicatat. Tidak ada tombol override sukses. Transaksi yang tidak dapat dipenuhi tetap perlu keputusan pemilik untuk kebijakan pengembalian.
 - [x] FIN-03 tes QRIS dan deployment masuk npm test dan workflow CI. CI remote belum dieksekusi.
 - [ ] SEC-01 pemilik merotasi token merchant dan sandi, mencabut sesi, memeriksa log. OPS-01 pemilik menentukan lokasi backup terenkripsi luar mesin dan RPO/RTO. Jangan aktifkan pembayaran publik.
+
+## P1 lokal
+- [x] QA-01 tunggu preview terhapus. Audit responsif mencakup 12 lebar.
+- [x] SEC-02 counter login SQLite, identitas akun konsisten untuk email dan username, sesi tetap dalam memori. Pengujian cookie dan header produksi lulus.
+- [x] FILE-01 limit bersama 5.000.000 byte, tipe dan dimensi gambar, header dan akhir PDF. Validasi struktur awal, bukan antivirus atau dekode penuh.
+- [x] FILE-02 / DATA-02 laporan referensi tanpa penghapusan, rekonstruksi data dan pengecekan saldo dari dua snapshot.
+- [x] DATA-01 pembacaan GET memakai snapshot, polling kondisional dan pagination inbox. Pengukuran lokal ada di CHANGELOG.
+- [ ] Uji beban tulis campuran di VPS target, validasi fisik perangkat, pentest independen, tahap lanjutan DATA_MIGRATION.md. Belum ada persetujuan untuk cutover.

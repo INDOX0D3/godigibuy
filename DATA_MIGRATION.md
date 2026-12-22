@@ -1,0 +1,11 @@
+# Migrasi bertahap data pasar
+
+Saat ini market.data tetap satu-satunya sumber kebenaran transaksi. Migrasi 004 menambah pembatas login tanpa mengubah baris marketplace. Jalankan satu proses penulis per volume. Restart mengakhiri sesi. Counter login disimpan di SQLite, tidak menyimpan sandi ataupun nama login mentah.
+
+1. Ambil snapshot menggunakan node snapshot.mjs <sumber.sqlite> <direktori-baru>. Jalankan node verify-market.mjs <salinan.sqlite> di mesin privat. Hasil kode 2 memerlukan pemeriksaan. Alat menyusun ulang tabel per koleksi dan pesan dalam SQLite memori, mengecek hasil JSON identik termasuk urutan dan nilai tak dikenal, membandingkan saldo serta menghitung kandidat referensi dan nominal tidak cocok. Bukan pemeriksaan saldo eksternal. Jangan menghapus kandidat tanpa keputusan manusia.
+2. Di staging tertutup, buat migrasi aditif setelah 004. Mulai dari pesan dengan kunci (room_id,sequence), indeks waktu dan foreign key ke room. Gunakan ID stabil internal untuk entitas lama tanpa ID. Pertahankan metadata JSON dan urutan asli. Backfill per batch dari snapshot konsisten, catat versi sumber dan ulangi bila versi bergeser. Jangan aktifkan gateway.
+3. Pisahkan produk dan variasi dengan kunci produk serta nomor urut. Simpan snapshot harga dan garansi di order. Tambahkan tabel invoice unik per provider/id dan referensi, jurnal peristiwa dengan kunci idempotensi, withdrawal dan refund. Karantina duplikat untuk review tanpa menghapus histori. Validasi jumlah, saldo tersedia/ditahan dan peran sesuai fungsi lama.
+4. Setelah parity, tulis kedua representasi dalam satu BEGIN IMMEDIATE. Bandingkan pembacaan secara bayangan untuk setiap role, lalu pindah baca per endpoint memakai cursor stabil (waktu,id). Pertahankan DTO dan jalur kembali ke JSON. Hentikan jika saldo berbeda satu rupiah, referensi hilang, atau otorisasi berbeda.
+5. Uji restore, restart saat pembayaran tertunda, penulisan bersamaan dan rollback di staging. Matikan dual-write hanya setelah periode observasi dan persetujuan pemilik. Jangan pernah mengembalikan snapshot lama di atas pembayaran baru tanpa rekonsiliasi merchant.
+
+Tahap 1 sudah diuji. Tahap 2–5 adalah rencana dan tidak diterapkan ke database pengguna.

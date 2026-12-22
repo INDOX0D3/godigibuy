@@ -127,6 +127,13 @@ try {
     assert.equal(login.status, 200);
     cookie = login.headers["set-cookie"][0].split(";")[0];
     assert.match(login.headers["set-cookie"][0], /Secure/);
+    const header = login.headers["set-cookie"][0];
+    assert.match(header,/HttpOnly/);
+    assert.match(header,/SameSite=Strict/);
+    assert.equal(login.headers["x-frame-options"],"DENY");
+    assert.equal(login.headers["x-content-type-options"],"nosniff");
+    assert.match(login.headers["content-security-policy"],/frame-ancestors 'none'/);
+    assert.equal(login.headers["cache-control"],"no-store");
     const before = (await api("/api")).body;
     assert.equal(before.simulation, false);
     assert.equal(before.products.length, 0);

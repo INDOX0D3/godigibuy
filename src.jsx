@@ -1,3 +1,4 @@
+import { maxUploadBytes } from "./limits.js";
 import {
   ProductFacts,
   ProductImage,
@@ -137,7 +138,7 @@ async function post(data, url = "/api") {
 }
 async function upload(file) {
   if (!file?.size) return "";
-  if (file.size > 5000000) throw Error();
+  if (file.size > maxUploadBytes) throw Error();
   let reader = new FileReader();
   return new Promise((resolve, reject) => {
     reader.onload = () =>
@@ -1251,7 +1252,8 @@ function roomGroup(r) {
 function Inbox({ rooms, account, selling = false, group }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(0);
+  React.useEffect(()=>setPage(0),[group]);
   const [active, , empty] =
     inboxTabs.find(([key]) => key === group) || inboxTabs[0];
   const selected = rooms.filter((r) => roomGroup(r) === active);
@@ -1270,6 +1272,7 @@ function Inbox({ rooms, account, selling = false, group }) {
           .includes(search.trim().toLowerCase()),
     )
     .sort((a, b) => latest(b) - latest(a));
+  const current = Math.min(page, Math.max(0, Math.ceil(matches.length / 10) - 1));
   return (
     <div className="inbox">
       <div className="inbox-tabs" aria-label="Kategori percakapan">
@@ -1298,7 +1301,7 @@ function Inbox({ rooms, account, selling = false, group }) {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                setLimit(10);
+                setPage(0);
               }}
             />
           </label>
@@ -1308,7 +1311,7 @@ function Inbox({ rooms, account, selling = false, group }) {
               value={filter}
               onChange={(e) => {
                 setStatus(e.target.value);
-                setLimit(10);
+                setPage(0);
               }}
             >
               <option value="">Semua status</option>
@@ -1346,7 +1349,7 @@ function Inbox({ rooms, account, selling = false, group }) {
           )}
         </div>
       )}
-      {matches.slice(0, limit).map((r) => {
+      {matches.slice(current * 10, (current + 1) * 10).map((r) => {
         const last = r.messages.at(-1);
         return (
           <div className="inbox-chat" key={r.id}>
@@ -1387,10 +1390,12 @@ function Inbox({ rooms, account, selling = false, group }) {
           </div>
         );
       })}
-      {matches.length > limit && (
-        <button onClick={() => setLimit(limit + 10)}>
-          Tampilkan lebih banyak
-        </button>
+      {matches.length > 10 && (
+        <div className="chat-pages" role="group" aria-label="Halaman percakapan">
+          <button disabled={!current} onClick={()=>setPage(current-1)}>Sebelumnya</button>
+          <span aria-live="polite">{current + 1} / {Math.ceil(matches.length/10)}</span>
+          <button disabled={(current+1)*10 >= matches.length} onClick={()=>setPage(current+1)}>Berikutnya</button>
+        </div>
       )}
     </div>
   );
@@ -1513,14 +1518,22 @@ function App() {
   }, [d?.user?.role, d?.user?.name]);
   const [feedLive, setFeedLive] = useState(false);
   const feedTimeout = React.useRef(null);
-  async function refresh(reloadPreview = false) {
+  const pollState = React.useRef("initial");
+  async function refresh(reloadPreview = false, periodic = false) {
     try {
       const response = await fetch("/api", {
         cache: "no-store",
-        headers: reloadPreview ? { "X-SilkPort-Reload": "1" } : {},
+        headers: reloadPreview ? { "X-SilkPort-Reload": "1" } : { "X-SilkPort-State": periodic ? pollState.current : "initial" },
       });
       if (!response.ok) throw Error();
+      if (response.status === 204) {
+        setFeedLive(true);
+        clearTimeout(feedTimeout.current);
+        feedTimeout.current = setTimeout(() => setFeedLive(false), 10000);
+        return;
+      }
       const a = await response.json();
+      pollState.current = response.headers.get("X-SilkPort-State") || "initial";
       // The legacy local server serves the same dist but predates seller decisions.
       if (
         location.port === "3000" &&
@@ -1555,8 +1568,17 @@ function App() {
     }
   }
   useEffect(() => {
-    refresh(performance.getEntriesByType("navigation")[0]?.type === "reload");
-    const t = setInterval(refresh, 3000);
+    let polling = false, lastPoll = 0;
+    async function tick(force = false, reload = false) {
+      if (polling || (!force && document.hidden && Date.now()-lastPoll < 30000)) return;
+      polling = true;
+      lastPoll = Date.now();
+      try { await refresh(reload, !force); } finally { polling = false; }
+    }
+    tick(true, performance.getEntriesByType("navigation")[0]?.type === "reload");
+    const t = setInterval(tick, 3000);
+    const resume = () => { if (!document.hidden) tick(true); };
+    document.addEventListener("visibilitychange", resume);
     window.onhashchange = () => {
       R(location.hash.slice(1));
       setDecision(null);
@@ -1574,6 +1596,7 @@ function App() {
     };
     return () => {
       clearInterval(t);
+      document.removeEventListener("visibilitychange", resume);
       clearTimeout(feedTimeout.current);
     };
   }, []);
@@ -3850,7 +3873,7 @@ function Editor({ p = {}, seller, d, save, finish, notify }) {
   const existing = removed ? "" : p.photo;
   function choosePhoto(file) {
     if (!file) return;
-    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || !file.size || file.size > 5000000) {
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || !file.size || file.size > maxUploadBytes) {
       setPhotoError("Pilih satu foto JPG, PNG atau WebP hingga 5 MB.");
       return;
     }

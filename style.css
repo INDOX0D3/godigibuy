@@ -3490,3 +3490,6 @@ img.seller-avatar {
     padding: 6px 8px;
   }
 }
+
+.chat-pages { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 0; font-size:13px; }
+.chat-pages button { padding:8px; min-height:44px; font-size:13px; }

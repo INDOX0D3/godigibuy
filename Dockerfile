@@ -17,7 +17,7 @@ RUN install -d -m 0700 -o node -g node /data
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json banks.json accounts.js bankDirectory.js limits.js orders.js payout.js seed.js shopHours.js transactions.js variants.js ./
-COPY server.mjs config.mjs database.mjs activity.mjs account-mail.mjs healthcheck.mjs ./
+COPY media.mjs read-model.mjs server.mjs config.mjs database.mjs activity.mjs account-mail.mjs healthcheck.mjs ./
 COPY migrations/ ./migrations/
 USER node
 EXPOSE 3001

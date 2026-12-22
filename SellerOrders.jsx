@@ -1,3 +1,4 @@
+import { maxUploadBytes } from "./limits.js";
 import { OrderThumb } from "./Shops.jsx";
 import { username } from "./accounts.js";
 import { releaseAt } from "./orders.js";
@@ -31,7 +32,7 @@ export function Fulfill({ order: r, busy, save, upload }) {
       (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(
         file.type,
       ) ||
-        file.size > 5000000)
+        file.size > maxUploadBytes)
     )
       return setError("Gunakan JPG, PNG, WebP atau PDF maksimal 5 MB.");
     setSending(true);

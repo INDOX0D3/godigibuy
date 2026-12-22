@@ -1,4 +1,5 @@
-﻿import React, { useState, useContext, createContext, useEffect } from "react";
+﻿import { maxUploadBytes } from "./limits.js";
+import React, { useState, useContext, createContext, useEffect } from "react";
 import {
   ChevronRight,
   Package,
@@ -98,7 +99,7 @@ export function ShopEditor({ name, upload, busy, save }) {
             select(null);
             if (
               !["image/png", "image/jpeg", "image/webp"].includes(f.type) ||
-              f.size > 5242880
+              f.size > maxUploadBytes
             )
               return fail("Pilih JPG, PNG, atau WebP maksimal 5 MB.");
             setWorking(true);

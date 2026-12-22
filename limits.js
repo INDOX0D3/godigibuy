@@ -1,4 +1,5 @@
 // Maximum single numeric input accepted by the local transaction service.
+export const maxUploadBytes = 5_000_000;
 export const maxAmount = 1_000_000_000_000;
 export const defaults = { platformPercent: 3, esc: 5000 };
 export const minTopUp = 5000;

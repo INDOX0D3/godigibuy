@@ -17,9 +17,9 @@ function Secret({ name, label }) {
 }
 function PasswordFields({ current }) {
   return <>
-    {current && <Secret name="current" label="Password saat ini" />}
-    <Secret name="password" label="Password baru" />
-    <Secret name="repeat" label="Ulangi password baru" />
+    {current && <Secret name="current" label="Kata sandi saat ini" />}
+    <Secret name="password" label="Kata sandi baru" />
+    <Secret name="repeat" label="Ulangi kata sandi baru" />
   </>;
 }
 
@@ -73,7 +73,7 @@ export function Account({ path, token, data, post, refresh, admin = false }) {
     setPasswordAction(settings);
     const { email, password, repeat, current } = Object.fromEntries(new FormData(e.currentTarget));
     if (forgot) return run("forgot", { email }, "Jika email terdaftar, tautan reset berlaku selama 30 menit. Periksa kotak masuk.");
-    if (repeat !== password) return fail("Konfirmasi password belum sama.");
+    if (repeat !== password) return fail("Konfirmasi kata sandi belum sama.");
     if (password.trim().length < 8) return fail("Gunakan minimal 8 karakter.");
     run(settings ? "password" : "reset", settings ? { current, password } : { token, password });
   }
@@ -83,22 +83,22 @@ export function Account({ path, token, data, post, refresh, admin = false }) {
   </>;
   const localNote = local && <p className="local-note">Mode lokal · Email masuk ke kotak uji di server.</p>;
   const passwordForm = <form className="security-fields" onSubmit={submit}>
-    {settings && <h3>Ganti password</h3>}
+    {settings && <h3>Ganti kata sandi</h3>}
     <PasswordFields current={settings} />
-    <p>Gunakan minimal 8 karakter. Setelah password berubah, masuk kembali di semua perangkat.</p>
+    <p>Gunakan minimal 8 karakter. Setelah kata sandi berubah, masuk kembali di semua perangkat.</p>
     {(passwordAction || !settings) && feedback}
-    <button className="active" disabled={busy}>Simpan password baru</button>
+    <button className="active" disabled={busy}>Simpan kata sandi baru</button>
   </form>;
   if (!settings) return <div className="panel account-page access-card">
     {!done && <a href={forgot && !user ? "#login" : home}><ArrowLeft /> {forgot && !user ? "Kembali ke login" : "Kembali"}</a>}
     <Brand />
-    <h2>{verify ? "Verifikasi email" : forgot ? "Lupa password" : "Atur ulang password"}</h2>
+    <h2>{verify ? "Verifikasi email" : forgot ? "Lupa kata sandi" : "Atur ulang kata sandi"}</h2>
     {verify ? <>
       {!message && !error && <p>Memeriksa tautan…</p>}
       {feedback}
       <a className="account-cta" href={error ? "#account" : home}>{error ? "Buka pengaturan akun" : "Lanjutkan"}</a>
     </> : forgot ? <>
-      {!done && <p>Masukkan email akunmu untuk menerima tautan reset password.</p>}
+      {!done && <p>Masukkan email akunmu untuk menerima tautan reset kata sandi.</p>}
       {feedback}
       {!done && <form onSubmit={submit}>
         <label>Email<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>
@@ -171,7 +171,7 @@ export function Support({ applying=false, data, save, busy, admin = false }) {
         <form onSubmit={e => send(e)}>
           <label>Subjek<input required readOnly={applying} defaultValue={applying?"Pendaftaran seller":""} name="subject" placeholder="Ringkasan kendala" maxLength={100} /></label>
           <label>{applying?"Rencana toko":"Detail kendala"}<textarea rows={4} name="text" placeholder={applying?"Username toko, produk yang dijual dan cara pengiriman":"Ceritakan apa yang terjadi"} required maxLength={2000} /></label>
-          <p>Jangan sertakan password atau nomor rekening.</p>
+          <p>Jangan sertakan kata sandi atau nomor rekening.</p>
           <button disabled={busy} className="active">{applying?"Kirim pengajuan":"Buat tiket"}</button>
         </form>
       </div>
@@ -230,14 +230,14 @@ export function Policy({ privacy }) {
     <p className="local-note">Draf versi lokal. Gunakan data uji dan jangan lakukan transfer uang asli.</p>
     {privacy ? <>
       <h3>Data akun dan transaksi</h3>
-      <p>SilkPort menyimpan username, email, hash password, riwayat pesanan, saldo, chat, lampiran dan tiket bantuan. Rekening seller digunakan untuk penarikan manual. Data tersimpan di database server lokal.</p>
+      <p>SilkPort menyimpan username, email, hash kata sandi, riwayat pesanan, saldo, chat, lampiran dan tiket bantuan. Rekening seller digunakan untuk penarikan manual. Data tersimpan di database server lokal.</p>
       <h3>Siapa yang bisa melihatnya?</h3>
       <p>Diskusi publik terlihat oleh pengguna yang masuk. Admin dapat memantau chat pesanan, menangani tiket dan melihat data akun serta rekening tujuan withdraw. Username pengulas disamarkan.</p>
       <h3>Penyimpanan pesan dan email</h3>
-      <p>Pesan publik dihapus setelah 7 hari dan chat umum setelah 14 hari. Riwayat pesanan tetap disimpan. Email digunakan untuk verifikasi, reset password dan notifikasi yang bisa dinonaktifkan di pengaturan akun.</p>
+      <p>Pesan publik dihapus setelah 7 hari dan chat umum setelah 14 hari. Riwayat pesanan tetap disimpan. Email digunakan untuk verifikasi, reset kata sandi dan notifikasi yang bisa dinonaktifkan di pengaturan akun.</p>
     </> : <>
       <h3>Akun dan pembelian</h3>
-      <p>Verifikasi email bersifat opsional. Jaga password dan periksa deskripsi, variasi, garansi, ketentuan serta total pembayaran sebelum membeli.</p>
+      <p>Verifikasi email bersifat opsional. Jaga kata sandi dan periksa deskripsi, variasi, garansi, ketentuan serta total pembayaran sebelum membeli.</p>
       <h3>Langsung Bayar</h3>
       <p>Dana tersedia bagi seller saat pembeli mengonfirmasi atau 72 jam setelah pengiriman. Komplain dapat diajukan dalam 7 hari sejak pengiriman untuk ditindaklanjuti admin.</p>
       <h3>Rekber dan pengembalian dana</h3>

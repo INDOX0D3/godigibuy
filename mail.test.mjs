@@ -119,7 +119,7 @@ try {
   await p.fill("[name=current]",password);
   await p.fill("[name=password]",next);
   await p.fill("[name=repeat]",next);
-  await click(p,"Simpan password baru");
+  await click(p,"Simpan kata sandi baru");
   await p.waitForSelector(".auth-screen");
   await login(p,"buyer_test",next);
   await p.goto(base + "#forgot");
@@ -131,7 +131,7 @@ try {
   const final = randomUUID();
   await p.fill("[name=password]",final);
   await p.fill("[name=repeat]",final);
-  await click(p,"Simpan password baru");
+  await click(p,"Simpan kata sandi baru");
   await p.waitForSelector(".auth-screen");
   await login(p,"buyer_test",final);
   assert.equal(mail("reset"),undefined);

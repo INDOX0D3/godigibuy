@@ -51,6 +51,41 @@ try {
         p95:+samples[75].toFixed(1),p99:+samples[79].toFixed(1),peakMiB:Math.round(usage.maxRSS/1024)}));
     }
   }
+  const origin=new URL(url).origin;
+  const headers={"Content-Type":"application/json",origin};
+  const register=await fetch(url+"/register",{method:"POST",headers,body:JSON.stringify({
+    name:"bench_user",email:"bench@example.test",password:randomUUID()
+  })});
+  assert.equal(register.status,200);
+  headers.cookie=register.headers.get("set-cookie").split(";")[0];
+  const state=async()=> (await fetch(url,{headers})).json();
+  const post=async (version,action,payload)=>{
+    const result=await fetch(url,{method:"POST",headers,body:JSON.stringify({version,action,payload})});
+    await result.arrayBuffer();
+    return result.status;
+  };
+  const version=(await state()).version, requestId=randomUUID();
+  const start=performance.now();
+  const statuses=await Promise.all(Array.from({length:4},()=>post(version,"topup",{requestId,amount:50000})));
+  assert.deepEqual(statuses.sort(),[200,409,409,409]);
+  const buyer=await state();
+  assert.equal(buyer.topups.length,1);
+  const item=buyer.products.find(p=>p.price===35000);
+  const seed=JSON.parse(db.prepare("SELECT data FROM market").get().data);
+  seed.sellerActivity[item.s]=Date.now();
+  db.prepare("UPDATE market SET data=? WHERE id=1").run(JSON.stringify(seed));
+  const id=Date.now();
+  const results=await Promise.all(Array.from({length:4},(_,i)=>post(buyer.version,"order",{
+    id:id+i,pid:item.id,v:item.v,method:"Saldo",esc:false,price:35000,total:36050
+  })));
+  assert.deepEqual(results.sort(),[200,409,409,409]);
+  const final=await state();
+  assert.equal(final.rooms.length,1);
+  assert.equal(final.products.find(p=>p.id===item.id).stock,item.stock-1);
+  assert.equal(final.topups[0].amount-final.rooms[0].total,13950);
+  const msg=once(child,"message");child.send("usage");
+  console.log("Concurrent simulation, 4 top-ups then 4 orders, 2 committed, 6 conflicts. ms, max RSS MiB:",
+    Math.round(performance.now()-start), Math.round((await msg)[0].maxRSS/1024));
 } finally {
   db?.close();
   if(child.exitCode===null)child.kill();

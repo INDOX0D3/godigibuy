@@ -44,3 +44,9 @@ Semua usulan menunggu persetujuan. Centang hanya setelah ada hasil uji, tanggal,
 - [x] FILE-02 / DATA-02 laporan referensi tanpa penghapusan, rekonstruksi data dan pengecekan saldo dari dua snapshot.
 - [x] DATA-01 pembacaan GET memakai snapshot, polling kondisional dan pagination inbox. Pengukuran lokal ada di CHANGELOG.
 - [ ] Uji beban tulis campuran di VPS target, validasi fisik perangkat, pentest independen, tahap lanjutan DATA_MIGRATION.md. Belum ada persetujuan untuk cutover.
+
+## P2 lokal
+- [x] UX-01 kontrol foto profil dan tombol Ganti foto, Simpan foto, Hapus foto. Pemeriksaan ukuran 320, 390, 768 dan uji unggah.
+- [x] UX-02 label kata sandi, Ajukan penarikan serta status moderasi dalam bahasa Indonesia. Enum internal tetap sama.
+- [x] Tes persaingan permintaan pada 5.000 room sintetis. Saldo dan stok sesuai setelah satu top-up dan satu pesanan berhasil.
+- [ ] Pekerjaan operasional dan batasan P0/P1 yang terbuka tetap berlaku. Tidak ada klaim siap produksi.

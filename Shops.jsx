@@ -85,12 +85,16 @@ export function ShopEditor({ name, upload, busy, save }) {
           <p>Foto ini tampil di profil publik, pesanan, dan chat.</p>
         </div>
       </div>
-      <label>
-        Foto profil toko
-        <input
+      <label className="shop-upload">
+        <span className="shop-upload-name">{file?.name || "Foto profil toko"}</span>
+        <span className="shop-photo-picker">
+          <ImagePlus size={16} aria-hidden="true" />
+          {working ? "Memeriksa…" : file || photos[name] ? "Ganti foto" : "Pilih foto"}
+        </span>
+        <input aria-label="Pilih foto profil toko"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          disabled={working}
+          disabled={working || busy}
           onChange={async (e) => {
             const f = e.target.files[0];
             e.target.value = "";
@@ -105,7 +109,9 @@ export function ShopEditor({ name, upload, busy, save }) {
             setWorking(true);
             try {
               const image = await createImageBitmap(f);
+              const pixels = image.width * image.height;
               image.close();
+              if (pixels > 40000000) return fail("Resolusi foto maksimal 40 megapiksel.");
               select(f);
             } catch {
               fail("Foto tidak bisa dibaca.");

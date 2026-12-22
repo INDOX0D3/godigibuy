@@ -90,7 +90,7 @@ export function Auth({ post, route }) {
             </label>
           )}
           <label>
-            Password
+            Kata sandi
             <div>
               <input
                 required
@@ -103,7 +103,7 @@ export function Auth({ post, route }) {
               <button
                 type="button"
                 aria-label={
-                  visible ? "Sembunyikan password" : "Tampilkan password"
+                  visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
                 }
                 onClick={() => setVisible(!visible)}
               >
@@ -118,7 +118,7 @@ export function Auth({ post, route }) {
               <a href="#privacy">Privasi</a>
             </div>
           )}
-          {!register && <a href="#forgot">Lupa password?</a>}
+          {!register && <a href="#forgot">Lupa kata sandi?</a>}
           {error && <div role="alert">{error}</div>}
           <button className="active" disabled={busy}>
             <LockKeyhole />

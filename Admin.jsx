@@ -1,4 +1,12 @@
-﻿import { transferAmount } from "./payout.js";
+﻿export function statusLabel(value) {
+  switch (value) {
+    case "Approved": return "Disetujui";
+    case "Rejected": return "Ditolak";
+    case "Pending": return "Menunggu";
+    default: return value;
+  }
+}
+import { transferAmount } from "./payout.js";
 import React, { useState } from "react";
 import {
   Store,
@@ -790,7 +798,7 @@ export function AdminTable({ headers, rows, tab, data }) {
             >
               <option value="">Semua status</option>
               {options.map((option) => (
-                <option key={option}>{option}</option>
+                <option key={option} value={option}>{statusLabel(option)}</option>
               ))}
             </select>
           )}
@@ -830,7 +838,7 @@ export function AdminTable({ headers, rows, tab, data }) {
                   <td key={j} data-label={headers[j]}>
                     {j === idx ? (
                       <span className="ops-status" data-state={x}>
-                        {x}
+                        {statusLabel(x)}
                       </span>
                     ) : (
                       x

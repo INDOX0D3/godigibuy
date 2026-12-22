@@ -41,6 +41,7 @@ import { SellerOrders, Fulfill } from "./SellerOrders.jsx";
 import { activeReport, awaitingSeller, orderStatus } from "./orders.js";
 import { readWarranty, warrantyFields, categoryId, selectedDetails, games, gameType, productOptions, minimumPrice, validateOptions } from "./variants.js";
 import {
+  statusLabel,
   AdminLayout,
   AdminTable,
   UserDirectory,
@@ -1234,7 +1235,7 @@ function Payout({ seller, account, held, withdrawable, rules, simulation, save, 
         {issue && <span role="alert">{issue}</span>}
       </div>
       <button className="active" disabled={!quote || !!issue || busy}>
-        Ajukan withdraw
+        Ajukan penarikan
       </button>
     </form>
   );
@@ -3146,7 +3147,7 @@ function App() {
                     recipient: "seller " + x.s,
                   });
                 } else if (
-                  confirm("Ubah status " + x.name + " menjadi " + status + "?")
+                  confirm("Ubah status " + x.name + " menjadi " + statusLabel(status) + "?")
                 )
                   moderate(x, status);
               }}
@@ -3155,8 +3156,8 @@ function App() {
                 Moderasi
               </option>
               {["Pending", "Approved", "Revisi", "Rejected"].map((a) => (
-                <option key={a} disabled={a === x.status}>
-                  {a}
+                <option key={a} value={a} disabled={a === x.status}>
+                  {statusLabel(a)}
                 </option>
               ))}
             </select>
@@ -3559,7 +3560,7 @@ function App() {
                     >
                       <option value="">Semua status</option>
                       {[...new Set(rows.map((r) => r[idx]))].map((s) => (
-                        <option key={s}>{s}</option>
+                        <option key={s} value={s}>{statusLabel(s)}</option>
                       ))}
                     </select>
                   )}
@@ -3580,7 +3581,7 @@ function App() {
                             <td key={j} data-label={headers[j]}>
                               {!admin && j === idx ? (
                                 <span className="seller-status" data-status={x}>
-                                  {x}
+                                  {statusLabel(x)}
                                 </span>
                               ) : (
                                 x

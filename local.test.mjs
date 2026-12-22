@@ -644,7 +644,7 @@ try {
   }
   await s.fill("[name=amount]", "15.000");
   assert.equal(await s.locator(".wd-preview strong").innerText(),"Rp10.000");
-  await button(s, "Ajukan withdraw");
+  await button(s, "Ajukan penarikan");
   await s.waitForSelector("[data-status=Menunggu]");
   await a.goto(base + "#admin/withdraw");
   await a.reload();

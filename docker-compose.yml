@@ -1,0 +1,37 @@
+services:
+  market:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    expose:
+      - "3001"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3001"
+      SILKPORT_DATA: /data
+      SILKPORT_SITE_URL: ${SILKPORT_SITE_URL:?Set HTTPS origin}
+      SILKPORT_SMTP_URL: ${SILKPORT_SMTP_URL:?Set SMTP URL}
+      SILKPORT_MAIL_FROM: ${SILKPORT_MAIL_FROM:?Set sender address}
+      SILKPORT_ADMIN_NAME: ${SILKPORT_ADMIN_NAME:-}
+      SILKPORT_ADMIN_PASSWORD: ${SILKPORT_ADMIN_PASSWORD:-}
+    volumes:
+      - market_data:/data
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  market_data:

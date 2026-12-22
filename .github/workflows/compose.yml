@@ -1,0 +1,26 @@
+name: Container smoke test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SILKPORT_SITE_URL: https://market.invalid
+      SILKPORT_SMTP_URL: smtps://mail.invalid
+      SILKPORT_MAIL_FROM: test@market.invalid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, migrate and restart on the same volume
+        run: |
+          docker compose config --quiet
+          docker compose build --pull
+          docker compose run --rm market npm run db:migrate
+          SILKPORT_ADMIN_NAME=bootstrap SILKPORT_ADMIN_PASSWORD="$(openssl rand -hex 32)" docker compose up --wait --wait-timeout 90
+          docker compose up --force-recreate --wait --wait-timeout 90
+          docker compose exec -T market node healthcheck.mjs
+      - if: always()
+        run: docker compose down

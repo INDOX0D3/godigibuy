@@ -2,7 +2,13 @@ import path from "node:path";
 import os from "node:os";
 
 export function configuration(env = process.env) {
-  const production = ["production","preview"].includes(env.NODE_ENV);
+  const mode = env.NODE_ENV || "development";
+  if (!["development","test","preview","staging","production"].includes(mode))
+    throw Error("Unknown NODE_ENV");
+  const production = ["production","preview","staging"].includes(mode);
+  const liveQris = env.SILKPORT_LOCAL_QRIS === "1";
+  if (liveQris && mode !== "development") throw Error("Local QRIS requires development mode");
+  const simulation = !liveQris && !["production","staging"].includes(mode);
   const port = Number(env.PORT || 3001);
   const host = env.HOST || "127.0.0.1";
   if (!Number.isInteger(port) || port < 1 || port > 65535)
@@ -78,5 +84,5 @@ export function configuration(env = process.env) {
     for (const local of ["127.0.0.1", "localhost"])
       origins.set(local + ":" + port, "http://" + local + ":" + port);
   if (site) origins.set(new URL(site).host, site);
-  return { production, port, host, dir, site, origins };
+  return { mode, production, port, host, dir: mode === "staging" ? path.join(dir,"staging") : dir, site, origins, simulation, liveQris };
 }

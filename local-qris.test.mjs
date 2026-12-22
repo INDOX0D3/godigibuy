@@ -29,6 +29,57 @@ test("Status without amount needs an exact merchant match and credits only once"
   assert.equal(market.qris[0].status,"settlement");
 });
 
+test("Review retry verifies evidence, requires admin and credits once after recovery", async t => {
+  const ref=randomUUID(), admin={role:"admin",name:"operator"};
+  let d={rooms:[],products:[],logs:[],blocked:["buyer_test"],topups:[],qris:[{
+    ref,id:"retry-id",action:"topup",status:"pending",name:"buyer_test",code:478,
+    amount:10578,invoice:{base:10000,fee:100},x:{amount:10000,total:10100,fee:100,requestId:randomUUID()}
+  }]};
+  const payments=setup({transaction:fn=>fn(),load:()=>structuredClone(d),persist:v=>{d=v},
+    accounts:()=>[],mail:{account:()=>({role:"buyer"}),alert(){}},background:false});
+  t.mock.method(globalThis,"fetch",async()=>Response.json({success:true,data:{
+    transaction_id:"retry-id",amount:10578,transaction_status:"settlement"}}));
+  await assert.rejects(payments.sync(ref));
+  assert.equal(d.qris[0].status,"review");
+  assert.equal(d.topups.length,0);
+  await assert.rejects(payments.retry({role:"seller"},ref),{status:403});
+  d.blocked=[];
+  const results=await Promise.allSettled([payments.retry(admin,ref),payments.retry(admin,ref)]);
+  assert.equal(results.filter(r=>r.status==="fulfilled").length,1);
+  assert.equal(d.qris[0].status,"settlement");
+  assert.equal(d.qris[0].reason,undefined);
+  await assert.rejects(payments.retry(admin,ref));
+  assert.equal(d.topups.length,1);
+  assert.equal(d.topups[0].amount,10000);
+});
+
+import { initial } from "./seed.js";
+test("Order keeps invoice warranty after restart, rejects changed price and settles once",async t=>{
+  const user={name:"buyer_test",role:"buyer"}, seller={name:"seller_test",role:"seller"};
+  let market={...structuredClone(initial),version:1,qris:[],rooms:[],sellerActivity:{seller_test:Date.now()},
+    products:[{id:11,name:"Fixture",s:seller.name,stock:2,status:"Approved",v:"A",price:10000,warranty:"7 hari"}]};
+  const start=()=>setup({transaction:fn=>fn(),load:()=>structuredClone(market),
+    persist:d=>{market=d;market.version++},accounts:()=>[user,seller],mail:{account:()=>user,alert(){}},background:false});
+  const code=previewCode(market,user.name,10300);
+  t.mock.method(globalThis,"fetch",async url=>Response.json({success:true,data:{
+    transaction_id:"test-order",order_id:"invoice",amount:10300+code,qr_string:"fixture",
+    transaction_status:url.endsWith("/generate")?"pending":"settlement"}}));
+  await start().create(user,1,"order",{pid:11,id:Date.now(),v:"A",price:10000,method:"QRIS",
+    total:10300,qrisCode:code,qrisTotal:10300+code,esc:false});
+  market.products[0].warranty="30 hari";
+  market.products[0].price=15000;
+  const ref=market.qris[0].ref;
+  await start().manage(user,ref,"check");
+  assert.equal(market.qris[0].status,"review");
+  assert.equal(market.products[0].stock,2);
+  market.products[0].price=10000;
+  await start().retry({role:"admin",name:"operator"},ref);
+  assert.equal(market.rooms.length,1);
+  assert.equal(market.rooms[0].warrantyDays,7);
+  assert.equal(market.rooms[0].total,10300+code);
+  assert.equal(market.products[0].stock,1);
+});
+
 test("Expired QRIS only unlocks after a matching terminal response", async t => {
   const user = { role: "buyer", name: "buyer_test" };
   let market = { version: 1, blocked: [], rooms: [], products: [], topups: [], logs: [], qris: [] };

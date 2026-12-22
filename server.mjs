@@ -25,11 +25,10 @@ import { bankNames } from "./bankDirectory.js";
 import { payoutError, sellerFunds, withdrawalQuote, minimumWithdrawal, withdrawalFee, transferAmount } from "./payout.js";
 import { applyAction, availableFunds, check, clean } from "./transactions.js";
 
-const { port, host, dir, production, site, origins } = configuration();
-const liveQris = process.env.SILKPORT_LOCAL_QRIS === "1";
+const { port, host, dir, production, site, origins, liveQris, simulation } = configuration();
 if (liveQris && (production || host !== "127.0.0.1" || site || !process.env.AUTOGOPAY_API_KEY?.trim()))
   throw Error("QRIS lokal memerlukan loopback dan API key.");
-const simulation = !liveQris && process.env.NODE_ENV !== "production";
+
 const root = import.meta.dirname;
 const db = openDatabase(liveQris ? path.join(dir, "qris-live") : dir);
 const gateway = liveQris ? await import("./local-qris.mjs") : null;
@@ -524,7 +523,8 @@ app.use("/api", (req, res, next) =>
   req.user ? next() : res.status(401).json({ error: "Silakan masuk kembali." }),
 );
 if (payments) app.post("/api/qris", async (req,res) => {
-  await payments.manage(req.user, req.body?.ref, req.body?.operation);
+  if (req.body?.operation === "reconcile") await payments.retry(req.user, req.body.ref);
+  else await payments.manage(req.user, req.body?.ref, req.body?.operation);
   res.json(view(load(), req.user));
 });
 app.post("/api/recipient", (req,res) => {

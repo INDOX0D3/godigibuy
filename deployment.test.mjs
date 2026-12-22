@@ -13,7 +13,7 @@ import { configuration } from "./config.mjs";
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "silkport-deploy-"));
 const env = {
   ...process.env,
-  NODE_ENV: "production",
+  NODE_ENV: "production", SILKPORT_LOCAL_QRIS:"0", AUTOGOPAY_API_KEY:"",
   HOST: "127.0.0.1",
   PORT: String(40000 + Math.floor(Math.random() * 15000)),
   SILKPORT_DATA: root,
@@ -35,6 +35,13 @@ try {
     configuration({ ...env, SILKPORT_SITE_URL: "http://market.invalid" }),
   );
   assert.throws(() => configuration({ ...env, SILKPORT_DATA: process.cwd() }));
+  for (const mode of ["production","staging"]) {
+    const options = {...env,NODE_ENV:mode};
+    assert.equal(configuration(options).simulation,false);
+    assert.throws(()=>configuration({...options,SILKPORT_LOCAL_QRIS:"1"}));
+  }
+  assert.notEqual(configuration(env).dir,configuration({...env,NODE_ENV:"staging"}).dir);
+  assert.throws(()=>configuration({...env,NODE_ENV:"prodution"}));
   const db = new DatabaseSync(":memory:");
   db.exec(
     "CREATE TABLE market(id INTEGER PRIMARY KEY, data TEXT NOT NULL); INSERT INTO market VALUES(1,'old')",

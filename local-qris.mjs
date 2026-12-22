@@ -139,9 +139,9 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
       const d = load();
       const p = d.qris?.find(row => row.ref === ref);
       if (!p || !active(p)) return;
-      const before = p.status;
+      const before = p.status, reason = p.reason;
       update(p,d);
-      if (p.status === before) return;
+      if (p.status === before && p.reason === reason) return;
       if (p.status !== "pending") {
         delete p.qr;
         clearTimeout(timers.get(ref));
@@ -222,7 +222,7 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
     }
   }
 
-  async function reconcile(row) {
+  async function reconcile(row, retry = false) {
     const data = await api("status", { transaction_id:row.id });
     const status = data.transaction_status ?? data.status;
     if (status === "pending") return;
@@ -241,7 +241,8 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
           entry.currency === "IDR" && entry.payment_type === "qris") verifiedAmount = entry.amount;
     }
     change(row.ref, (p,d) => {
-      if (p.id !== row.id || p.status === "creating" || (p.status === "review" && p.reason)) return;
+      if (p.id !== row.id || p.status === "creating" || (p.status === "review" && p.reason && !retry)) return;
+      if (retry && (p.status !== "review" || status !== "settlement")) return;
       if ((data.transaction_id != null && data.transaction_id !== p.id) ||
           (data.order_id != null && data.order_id !== p.order) ||
           (data.amount != null && Number(data.amount) !== p.amount)) {
@@ -260,12 +261,16 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
         p.status = "review";
         return;
       }
+      if ([d.rooms, d.topups].some(list => list?.some(entry => entry.paymentRef === p.ref))) {
+        p.reason = "Referensi telah tercatat. Cocokkan jurnal pembayaran.";
+        p.status = "review";
+        return;
+      }
       const user = { name:p.name, role:"buyer" };
       const next = structuredClone(d);
       let log;
       try {
         check(!d.blocked.includes(p.name));
-        check(!d.topups.some(t => t.paymentRef === p.ref) && !d.rooms.some(r => r.paymentRef === p.ref));
         log = applyAction(next,user,p.action,p.x,accounts(),undefined,true);
         const item = p.action === "order" ? next.rooms[0] : next.topups[0];
         check(item.total + (p.invoice ? p.code : 0) === p.amount && item.s === p.seller);
@@ -282,6 +287,7 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
         p.status = "review";
         return;
       }
+      delete p.reason;
       p.status = "settlement";
       p.paidAt = Date.now();
       d.products = next.products;
@@ -353,5 +359,27 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
       "Pembayaran belum terverifikasi.");
     return { status:"settlement", credited:entries[0].amount, count:entries.length };
   }
-  return { create, manage, sync };
+  const retries = new Set();
+  async function retry(user, ref) {
+    check(user.role === "admin", "Khusus admin.", 403);
+    check(typeof ref === "string" && !retries.has(ref), "Pemeriksaan sedang berjalan.", 409);
+    const row = transaction(() => {
+      const d = load();
+      const p = d.qris?.find(entry => entry.ref === ref);
+      check(p?.id && p.status === "review" && p.reason === "Pembayaran diterima, pencatatan transaksi gagal",
+        "Transaksi tidak dapat diproses ulang.", 409);
+      check(!p.retryAt || Date.now() - p.retryAt >= 30000, "Tunggu 30 detik sebelum mencoba lagi.", 429);
+      p.retryAt = Date.now();
+      d.logs.unshift({t:p.retryAt, action:user.name + " meminta rekonsiliasi QRIS " + ref});
+      persist(d);
+      return p;
+    });
+    retries.add(ref);
+    try {
+      await reconcile(row, true);
+      check(load().qris.find(entry => entry.ref === ref)?.status === "settlement",
+        "Belum tercatat. Cocokkan transaksi dengan gateway sebelum mencoba lagi.", 409);
+    } finally { retries.delete(ref); }
+  }
+  return { create, manage, sync, retry };
 }

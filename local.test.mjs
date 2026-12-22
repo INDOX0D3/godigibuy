@@ -33,7 +33,7 @@ const server = spawn(process.execPath, ["server.mjs"], {
   env: {
     ...process.env,
     SILKPORT_DATA: dir,
-    NODE_ENV: "test", HOST: "127.0.0.1", SILKPORT_SITE_URL: "", SILKPORT_ADMIN_NAME: "cawlye", SILKPORT_MAIL_FROM: "", SILKPORT_SMTP_URL: "",
+    SILKPORT_LOCAL_QRIS:"0", AUTOGOPAY_API_KEY:"", NODE_ENV: "test", HOST: "127.0.0.1", SILKPORT_SITE_URL: "", SILKPORT_ADMIN_NAME: "cawlye", SILKPORT_MAIL_FROM: "", SILKPORT_SMTP_URL: "",
     SILKPORT_EMPTY: "1",
     PORT: String(port),
     SILKPORT_ADMIN_PASSWORD: password,
@@ -137,6 +137,7 @@ try {
   await s.setInputFiles("[name=photo]", "public/jett.webp");
   await s.locator(".media-field img").waitFor();
   await button(s, "Hapus foto");
+  await s.locator(".media-field img").waitFor({state:"detached"});
   assert.equal(await s.locator(".media-field img").count(), 0);
   await s.locator(".media-field").evaluate(async el => {
     const dataTransfer = new DataTransfer();

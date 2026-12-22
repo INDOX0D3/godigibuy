@@ -2982,6 +2982,16 @@ function App() {
           <small>{time(row.created)}</small>
           {row.paidAt && <small>Tercatat {time(row.paidAt)}</small>}
           {row.reason && <small>{row.reason}</small>}
+          {row.status === "review" && row.reason === "Pembayaran diterima, pencatatan transaksi gagal" &&
+            <button type="button" onClick={async e => {
+              const button = e.currentTarget;
+              button.disabled = true;
+              try {
+                await post({ref:row.ref,operation:"reconcile"}, "/api/qris");
+                notify("Pembayaran terverifikasi dan tercatat.");
+              } catch (error) { notify(error.message); }
+              finally { button.disabled = false; await refresh(); }
+            }}>Periksa ulang ke gateway</button>}
           <details>
             <summary>Referensi</summary>
             <small>SilkPort · {row.ref}</small>

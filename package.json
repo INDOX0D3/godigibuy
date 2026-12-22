@@ -6,8 +6,8 @@
   "scripts": {
     "share": "npm run build && node share-preview.mjs",
     "mail:local": "node mail-local.mjs",
-    "test": "npm run build && node settlement.test.mjs && node local.test.mjs && node mail.test.mjs",
-    "test:ui": "npm run build && node settlement.test.mjs && node local.test.mjs && node mail.test.mjs",
+    "test": "npm run build && node settlement.test.mjs && node --test local-qris.test.mjs && node deployment.test.mjs && node local.test.mjs && node mail.test.mjs",
+    "test:ui": "npm test",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

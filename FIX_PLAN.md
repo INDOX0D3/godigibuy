@@ -28,3 +28,11 @@ Semua usulan menunggu persetujuan. Centang hanya setelah ada hasil uji, tanggal,
 ## Keputusan rilis
 
 - [ ] Pemilik produk, keuangan, QA dan operasi menyetujui bukti P0/P1. Catat versi image, batas kapasitas, kontak insiden, prosedur menghentikan pembayaran baru sambil menjaga rekonsiliasi order berjalan, dan waktu evaluasi ulang.
+
+## Pelaksanaan lokal 22 Desember — P0
+
+- [x] Backup terverifikasi dev dan qris-live, checkpoint Git e8a9152. Restore terpisah snapshot QRIS lolos integrity_check dan foreign_key_check.
+- [x] FIN-01 pemisahan konfigurasi. Development lokal dipertahankan, staging memakai subdirektori sendiri, produksi dan staging tidak mengizinkan QRIS lokal atau simulasi.
+- [x] FIN-02 pengecekan ulang admin untuk pembayaran terverifikasi yang gagal dicatat. Tidak ada tombol override sukses. Transaksi yang tidak dapat dipenuhi tetap perlu keputusan pemilik untuk kebijakan pengembalian.
+- [x] FIN-03 tes QRIS dan deployment masuk npm test dan workflow CI. CI remote belum dieksekusi.
+- [ ] SEC-01 pemilik merotasi token merchant dan sandi, mencabut sesi, memeriksa log. OPS-01 pemilik menentukan lokasi backup terenkripsi luar mesin dan RPO/RTO. Jangan aktifkan pembayaran publik.

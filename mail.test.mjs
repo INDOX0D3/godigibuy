@@ -16,7 +16,7 @@ const email = "buyer@example.test";
 const server = spawn(process.execPath, ["server.mjs"], {
   windowsHide: true,
   env: { ...process.env, SILKPORT_DATA: dir, SILKPORT_EMPTY: "1", PORT: String(port),
-    SILKPORT_ADMIN_PASSWORD: password, NODE_ENV: "test", HOST: "127.0.0.1", SILKPORT_SITE_URL: "", SILKPORT_ADMIN_NAME: "cawlye", SILKPORT_MAIL_FROM: "", SILKPORT_SMTP_URL: "" },
+    SILKPORT_ADMIN_PASSWORD: password, SILKPORT_LOCAL_QRIS:"0", AUTOGOPAY_API_KEY:"", NODE_ENV: "test", HOST: "127.0.0.1", SILKPORT_SITE_URL: "", SILKPORT_ADMIN_NAME: "cawlye", SILKPORT_MAIL_FROM: "", SILKPORT_SMTP_URL: "" },
   stdio: ["ignore","pipe","inherit"],
 });
 let db, browser;

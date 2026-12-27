@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import "./admin.css";
 import { releasable, awaitingSeller, activeReport } from "./orders.js";
-import { logout } from "./auth.jsx";
+import { logout, Brand } from "./auth.jsx";
 import { maxAmount, transactionCost } from "./limits.js";
 import { username } from "./accounts.js";
 
@@ -283,8 +283,7 @@ export function AdminLayout({ d, tab, children, msg, chat, save, busy }) {
     >
       <div className="ops-rail">
         <div className="ops-brand">
-          <Layers />
-          <b>SilkPort</b>
+          <Brand />
           <span>Admin</span>
           <button
             aria-label="Menu admin"

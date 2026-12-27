@@ -148,3 +148,39 @@ body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="
   /* Harus menang atas aturan target sentuh: ikon ini sudah ada di menu bawah. */
   body:has(.mobile-dock) .market-header .tools > a:is([aria-label="Pesanan"], [aria-label="Pesan"]) { display: none; }
 }
+
+/* Admin: warna dan logo sama dengan marketplace. div.ops mengalahkan admin.css. */
+div.ops { --ink: #111c28; --blue: #111c28; background: #f5f6f8; }
+div.ops .ops-rail { background: #111c28; }
+div.ops .ops-brand { padding-inline: 14px; gap: 8px; }
+div.ops .ops-brand .logo { color: #fff; font-size: 16px; gap: 6px; white-space: nowrap; }
+div.ops .ops-brand .logo svg { width: 28px; height: 28px; }
+div.ops .ops-brand .logo path:first-child { fill: #fff; }
+div.ops .ops-brand .logo > span { border: 0; padding: 0; font-size: inherit; letter-spacing: inherit; color: #c9a66b; }
+div.ops .ops-brand .logo + span { color: #e1bf86; border-color: #4a5563; }
+div.ops #ops-links a { margin: 2px 0; padding: 10px 12px; }
+div.ops #ops-links a:hover { background: #1f2c3b; }
+div.ops #ops-links a[aria-current] { background: #2a3646; }
+div.ops #ops-links a[aria-current] svg { color: #e1bf86; }
+div.ops .ops-group { margin: 18px 12px 8px; font-size: 11px; }
+div.ops .ops-add:hover { background: #27364a; }
+div.ops .ops-metrics button[aria-pressed="true"] { background: #111c28; border-color: #111c28; color: #fff; }
+div.ops :is(.ops-table, .ops-fees) { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+div.ops .ops-person > span { background: var(--ui-gold-soft); color: var(--ui-gold); }
+div.ops td a { color: var(--ui-gold); }
+div.ops :focus-visible { outline-color: #b88c45; }
+
+@media (max-width: 940px) {
+  div.ops :is(.ops-brand button, .ops-bar button, #ops-links a, main button, main select, main input:not([type="checkbox"], [type="radio"])) { min-height: var(--ui-tap); }
+  div.ops .ops-brand button { min-width: var(--ui-tap); justify-content: center; }
+  div.ops .ops-bar { height: 56px; }
+}
+@media (max-width: 740px) {
+  /* Kartu seragam: dua kolom sejajar, aksi selebar kartu. */
+  div.ops tr { align-items: start; }
+  div.ops td[data-label="Status"] { align-self: start; }
+  div.ops td[data-label="Status"]::before { content: "Status"; display: block; font-size: 12px; color: #65738b; margin-bottom: 4px; }
+  div.ops td[data-label="Aksi"] { grid-column: 1 / -1; }
+  div.ops td[data-label="Aksi"] button { width: 100%; justify-content: center; margin: 0; }
+  div.ops td[data-label="Aksi"] .account-tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+}

@@ -258,7 +258,7 @@ try {
   assert.equal(await p.locator(".listing-card").count(),1);
   await p.locator(".cats").getByText("Semua").click();
   await p.goto(base+"#product/1/1");
-  await p.locator(".split h1").getByText("Rp105.000").waitFor();
+  await p.locator(".split .product-price").getByText("Rp105.000").waitFor();
   await p.locator('.seller-presence[data-online="false"]').waitFor();
   assert.match(await p.locator(".product-copy").innerText(),/3 bulan/);
   assert.doesNotMatch(await p.locator(".product-copy").innerText(),/1 bulan/);
@@ -367,7 +367,7 @@ try {
   assert.equal(await p.locator(".listing-card strong").innerText(),"Rp100.000");
   assert.equal(await p.locator(".listing-card h3").innerText(),"Produk uji");
   await p.locator(".listing-card h3").click();
-  assert.equal(await p.locator(".split h1").innerText(), "Rp100.000");
+  assert.equal(await p.locator(".split .product-price").innerText(), "Rp100.000");
   await button(p, "Perbesar foto produk");
   await p.locator(".photo-dialog[open]").waitFor();
   await p.keyboard.press("Escape");
@@ -390,7 +390,7 @@ try {
   await p.waitForSelector(".movement");
   await p.goto(base + "#product/" + id);
   await p.locator(".variant-choices button").nth(1).click();
-  assert.equal(await p.locator(".split h1").innerText(), "Rp100.000");
+  assert.equal(await p.locator(".split .product-price").innerText(), "Rp100.000");
   await p.locator(".variant-choices button").nth(2).click();
   await button(p, "Beli Sekarang");
   await p.waitForSelector(".checkout-item");

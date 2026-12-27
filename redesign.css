@@ -1,0 +1,100 @@
+/* Rombak tahap 1: home, detail produk, checkout. Diimpor terakhir. */
+:root {
+  --ui-ink: #111c28;
+  --ui-muted: #586577;
+  --ui-gold: #805a20;
+  --ui-gold-soft: #fbf5ea;
+  --ui-surface: #fff;
+  --ui-radius: 16px;
+  --ui-shadow: 0 1px 2px #111c280a, 0 6px 20px #111c280f;
+  --ui-tap: 44px;
+}
+body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="checkout"])) {
+  background: #f5f6f8;
+}
+
+/* Home */
+.market-main[data-page="home"] .home-banner { border-radius: var(--ui-radius); }
+.market-main[data-page="home"] .home-banner h1 { font-size: clamp(22px, 3.2vw, 36px); line-height: 1.2; }
+.market-main[data-page="home"] .home-banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-tap);
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #e1bf86;
+  color: var(--ui-ink);
+}
+.market-main[data-page="home"] .category-chips button { min-height: var(--ui-tap); font-size: 14px; }
+.market-main[data-page="home"] .listing-card {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  overflow: hidden;
+}
+.market-main[data-page="home"] .listing-card section { padding: 12px; }
+.market-main[data-page="home"] .listing-card section h3 { font-size: 14px; }
+.market-main[data-page="home"] .listing-card strong { font-size: 18px; color: var(--ui-gold); }
+.market-main[data-page="home"] .listing-card :is(small, .listing-stats, .listing-shop) { font-size: 12px; }
+.market-main[data-page="home"] .listing-card .like { width: var(--ui-tap); height: var(--ui-tap); border-radius: 50%; }
+
+/* Detail produk */
+.market-main[data-page="product"] .product-view { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+.purchase-side .product-name {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -.5px;
+  margin: 8px 0;
+  color: var(--ui-ink);
+  overflow-wrap: anywhere;
+}
+.purchase-side .product-price {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: var(--ui-gold);
+  margin: 0 0 16px;
+}
+.market-main[data-page="product"] .product-facts span { font-size: 12px; color: var(--ui-muted); }
+.market-main[data-page="product"] :is(.detail-kicker button, .variant-choices button, .actions button) { min-height: var(--ui-tap); }
+.market-main[data-page="product"] .variant-choices button { border-radius: 12px; }
+.market-main[data-page="product"] .actions button { border-radius: 12px; font-size: 14px; }
+
+/* Checkout */
+.market-main[data-page="checkout"] .checkout-panel { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+.market-main[data-page="checkout"] .checkout-panel > h1 { font-size: 24px; margin: 0 0 16px; }
+.market-main[data-page="checkout"] :is(.checkout-item, .protection label, .purchase-consent) { border-radius: 12px; }
+.market-main[data-page="checkout"] .checkout-meta { font-size: 14px; }
+.market-main[data-page="checkout"] .checkout-price b { font-size: 20px; color: var(--ui-gold); }
+.market-main[data-page="checkout"] .protection legend { font-size: 16px; }
+.market-main[data-page="checkout"] .checkout-panel > p.row {
+  margin: 0;
+  padding: 6px 0;
+  color: var(--ui-muted);
+}
+.market-main[data-page="checkout"] .checkout-panel > p.row b { color: var(--ui-ink); }
+/* Total adalah baris terakhir rincian biaya bila dihitung di halaman ini. */
+.market-main[data-page="checkout"] .checkout-panel > p.row[aria-live] {
+  margin: 8px 0 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--ui-gold-soft);
+  color: var(--ui-ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+.market-main[data-page="checkout"] .checkout-panel > p.row[aria-live] b { font-size: 20px; }
+.market-main[data-page="checkout"] :is(.option-guide summary, .purchase-consent summary) { min-height: var(--ui-tap); display: flex; align-items: center; }
+.market-main[data-page="checkout"] .purchase-consent button { min-height: 48px; border-radius: 12px; }
+
+/* Target sentuh di mobile untuk ketiga halaman */
+@media (max-width: 680px) {
+  body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="checkout"])) {
+    & .market-header .tools > :is(a, button) { min-height: var(--ui-tap); justify-content: center; display: flex; align-items: center; min-width: 34px; }
+    & .market-header .tools { gap: 0; }
+    & .market-header nav { gap: 6px; }
+    & .market-header .tools .wallet-link span { display: none; }
+    & .market-main :is(input[type="search"], select, button:not(.like)) { min-height: var(--ui-tap); }
+    & .market-main :is(a.back, button.back) { min-height: var(--ui-tap); }
+  }
+}

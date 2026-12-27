@@ -108,6 +108,7 @@ import "./market.css";
 import "./buyer.css";
 import "./account.css";
 import "./beta.css";
+import "./redesign.css";
 const categories = [
   { id: 7, name: "Produk Game", icon: Gamepad2 },
   { id: 6, name: "Jasa", icon: BriefcaseBusiness },
@@ -2346,8 +2347,8 @@ function App() {
                     <Share label="Bagikan" />
                   </div>
                 </div>
-                <h2>{p.name}</h2>
-                <h1 aria-live="polite">{money(price)}</h1>
+                <h1 className="product-name">{p.name}</h1>
+                <p className="product-price" aria-live="polite">{money(price)}</p>
                 <ProductFacts
                   onReviews={() => go("store/" + sellers.indexOf(p.s) + "/reviews")}
                   stock={details.stock}
@@ -2418,7 +2419,7 @@ function App() {
           </>
         ) : (
           <div className="panel narrow checkout-panel">
-            <h2>Checkout</h2>
+            <h1>Checkout</h1>
             <section className="checkout-item" aria-labelledby="checkout-title">
               <SellerIdentity data={d} name={p.s} avatar className="checkout-store" />
               <Art p={p} />

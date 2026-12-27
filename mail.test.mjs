@@ -91,9 +91,9 @@ try {
     data: { text: "Halo @buyer_test" },
   });
   assert.ok(discussion.ok());
-  await p.waitForSelector(".discussion-dot");
-  await click(p, "Menu akun");
-  await p.locator(".menu .discussion-new").click();
+  await p.goto(base + "#account");
+  await p.waitForSelector(".mobile-dock .discussion-dot");
+  await p.locator(".account-menu .discussion-new").click();
   await p.getByText("Halo @buyer_test").waitFor();
   await p.waitForSelector(".discussion-dot", { state: "hidden" });
   assert.equal(db.prepare("SELECT count(*) n FROM outbox").get().n, before);

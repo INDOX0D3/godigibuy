@@ -98,3 +98,53 @@ body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="
     & .market-main :is(a.back, button.back) { min-height: var(--ui-tap); }
   }
 }
+
+/* Menu akun pindah ke tab Akun di mobile */
+.account-menu { display: none; }
+@media (max-width: 740px) {
+  body:has(.mobile-dock) .market-header .tools > button[aria-label="Menu akun"] { display: none; }
+  .account-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    height: auto;
+    padding: 0;
+    margin: 16px auto 0;
+    width: 100%;
+    max-width: 580px;
+    background: var(--ui-surface);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+    overflow: hidden;
+  }
+  .account-menu > :is(a, button) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .account-menu .discussion-new { margin-left: auto; }
+  .account-menu .sign-out { border-bottom: 0; color: #a12c40; }
+  .mobile-dock a { position: relative; }
+  .mobile-dock .discussion-dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #c0392b; }
+
+  /* Footer besar membuat halaman transaksi sesak */
+  .market-main:is([data-page="orders"], [data-page="wallet"], [data-page="rekber"]) + .market-footer { display: none; }
+
+  /* Lima filter pesanan dalam satu baris rata */
+  .my-orders .history-tabs { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; }
+  .my-orders .history-tabs button { flex: 1 0 auto; min-height: var(--ui-tap); padding: 0 6px; font-size: 12px; }
+}
+.my-orders > :has(> a[href="#home"]) { text-align: center; padding: 32px 16px; }
+@media (max-width: 740px) {
+  /* Harus menang atas aturan target sentuh: ikon ini sudah ada di menu bawah. */
+  body:has(.mobile-dock) .market-header .tools > a:is([aria-label="Pesanan"], [aria-label="Pesan"]) { display: none; }
+}

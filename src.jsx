@@ -1991,7 +1991,15 @@ function App() {
   }
   let content;
   if (path === "account") {
-    content = <>{back}<Account key={route + me} path={path} data={d} post={post} refresh={refresh} /></>;
+    content = <>{back}<Account key={route + me} path={path} data={d} post={post} refresh={refresh} />
+      {kind === "buyer" && <nav className="account-menu" aria-label="Menu akun lainnya">
+        {canResume && <button onClick={() => setOpenPayment(d.payment.ref)}><QrCode /> {d.payment.status === "review" ? "Periksa QRIS" : "QRIS aktif"}</button>}
+        <a href="#wallet"><Wallet /> Top up saldo</a>
+        <a href="#discussion"><Users /> Diskusi Publik{d.unreadDiscussion && <span className="discussion-new">Baru</span>}</a>
+        <a href="#support"><Headphones /> Tiket bantuan</a>
+        <a href="#terms"><ShieldCheck /> Ketentuan &amp; privasi</a>
+        <button className="sign-out" onClick={logout}><LogOut /> Keluar</button>
+      </nav>}</>;
   } else if (["privacy", "terms"].includes(path)) {
     content = <>{back}<Policy privacy={path === "privacy"} /></>;
   } else if (path === "support") {
@@ -3899,7 +3907,7 @@ function App() {
             </div>
           </footer>
         )}
-      {(!kind || kind==="buyer") && ["","home","orders","rekber","chat","account","favorites","store","wallet"].includes(path) && id!=="buat" && <MobileNav path={path} home={home}/>}
+      {(!kind || kind==="buyer") && ["","home","orders","rekber","chat","account","favorites","store","wallet"].includes(path) && id!=="buat" && <MobileNav path={path} home={home} unread={d.unreadDiscussion}/>}
       {msg && <output>{msg}</output>}
     </>
   );

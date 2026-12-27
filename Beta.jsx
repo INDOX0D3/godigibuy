@@ -277,7 +277,7 @@ export function PromoEditor({ data, busy, save }) {
   );
 }
 
-export function MobileNav({ path, home }) {
+export function MobileNav({ path, home, unread }) {
   return (
     <nav className="mobile-dock" aria-label="Navigasi pembeli">
       {[
@@ -295,6 +295,7 @@ export function MobileNav({ path, home }) {
         >
           <Icon size={19} />
           {text}
+          {id === "account" && unread && <span className="discussion-dot" title="Pesan baru di Diskusi Publik" />}
         </a>
       ))}
     </nav>

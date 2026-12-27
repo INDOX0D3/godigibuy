@@ -31,6 +31,20 @@ function run(...args) {
   });
 }
 try {
+  // Every module the server imports statically must be in the runtime image.
+  const copied = new Set(fs.readFileSync("Dockerfile", "utf8")
+    .split("\n").filter(line => /^COPY (?!--from)/.test(line))
+    .flatMap(line => line.split(/\s+/)));
+  const modules = ["server.mjs", "healthcheck.mjs"];
+  for (const file of modules) {
+    assert.ok(copied.has(file), "Dockerfile does not copy " + file);
+    // .dockerignore is an allowlist; root .js files are covered by !/*.js.
+    if (file.endsWith(".mjs"))
+      assert.ok(fs.readFileSync(".dockerignore", "utf8").split(/\r?\n/).includes("!" + file),
+        ".dockerignore excludes " + file);
+    for (const [, name] of fs.readFileSync(file, "utf8").matchAll(/\bfrom\s+["']\.\/([^"']+)["']/g))
+      if (!modules.includes(name)) modules.push(name);
+  }
   assert.throws(() =>
     configuration({ ...env, SILKPORT_SITE_URL: "http://market.invalid" }),
   );

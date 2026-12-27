@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { check, clean } from "./transactions.js";
+import { renderActionEmail, renderOtpEmail } from "./mail-templates.mjs";
 
 const digest = token => createHash("sha256").update(token).digest("hex");
 const minute = 60000;
@@ -17,11 +18,30 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
     return query(`SELECT u.name, u.email, u.role, e.verified, coalesce(e.alerts,1) AS alerts
       FROM users u LEFT JOIN email_state e ON e.name=u.name WHERE u.name=?`).get(name);
   }
-  function enqueue(recipient, purpose, subject, message, path, origin, expires) {
+  function queueRow(recipient, subject, text, html, purpose, expires) {
+    query("INSERT INTO outbox(recipient,subject,body,html,purpose,created,expires,local) VALUES(?,?,?,?,?,?,?,?)")
+      .run(recipient, subject, text, html, purpose, Date.now(), expires, local);
+  }
+  function enqueue(recipient, purpose, subject, message, path, origin, expires, meta = {}) {
     const base = transport ? site : origin;
-    const body = [message, new URL("/#" + path, base).href, "SilkPort Market"].join("\n\n");
-    query("INSERT INTO outbox(recipient,subject,body,purpose,created,expires,local) VALUES(?,?,?,?,?,?,?)")
-      .run(recipient, subject, body, purpose, Date.now(), expires, local);
+    const ctaUrl = new URL("/#" + path, base).href;
+    const { text, html } = renderActionEmail({
+      badge: meta.badge,
+      title: meta.title || subject,
+      message,
+      details: meta.details || [],
+      ctaLabel: meta.ctaLabel || "Buka SilkPort Market",
+      ctaUrl,
+      footnote: meta.footnote,
+    });
+    queueRow(recipient, subject, text, html, purpose, expires);
+  }
+  function sendOtp({ email, name, code, expiresMinutes = 10 }) {
+    const now = Date.now();
+    const { subject, text, html } = renderOtpEmail({ name, code, expiresMinutes });
+    query("DELETE FROM outbox WHERE recipient=? AND purpose='register_otp'").run(email);
+    queueRow(email, subject, text, html, "register_otp", now + expiresMinutes * minute);
+    if (transport) setImmediate(deliver);
   }
   function issue(name, purpose, origin) {
     const row = account(name);
@@ -34,10 +54,30 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
     const expires = now + (verify ? 1440 : 30) * minute;
     const token = randomBytes(32).toString("hex");
     query("INSERT INTO email_links VALUES(?,?,?,?,?)").run(digest(token), name, purpose, expires, now);
-    enqueue(row.email, purpose, verify ? "Verifikasi email SilkPort Market" : "Atur ulang password SilkPort Market",
-      verify ? "Halo " + name + ", verifikasi email bersifat opsional. Akunmu sudah bisa digunakan. Tautan ini berlaku 24 jam."
-        : "Halo " + name + ", gunakan tautan ini dalam 30 menit untuk mengatur ulang password. Abaikan jika kamu tidak memintanya.",
-      purpose + "/" + token, origin || "http://127.0.0.1:" + port, expires);
+    enqueue(
+      row.email,
+      purpose,
+      verify ? "Verifikasi email SilkPort Market" : "Atur ulang password SilkPort Market",
+      verify
+        ? "Halo " + name + ", verifikasi email bersifat opsional. Akunmu sudah bisa digunakan. Klik tombol di bawah untuk memverifikasi alamat email ini."
+        : "Halo " + name + ", gunakan tombol di bawah dalam 30 menit untuk mengatur ulang kata sandi akun SilkPort Market kamu.",
+      purpose + "/" + token,
+      origin || "http://127.0.0.1:" + port,
+      expires,
+      verify
+        ? {
+            badge: "Verifikasi Email",
+            title: "Konfirmasi alamat emailmu",
+            ctaLabel: "Verifikasi Email",
+            footnote: "Tautan ini berlaku selama 24 jam. Abaikan jika kamu tidak merasa memintanya.",
+          }
+        : {
+            badge: "Keamanan Akun",
+            title: "Atur ulang kata sandi",
+            ctaLabel: "Atur Ulang Kata Sandi",
+            footnote: "Tautan ini berlaku selama 30 menit dan hanya bisa dipakai sekali. Abaikan jika kamu tidak memintanya.",
+          },
+    );
     return true;
   }
   function consume(name, purpose) {
@@ -118,13 +158,14 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
       .run(req.user.name, Number(req.body.enabled));
     res.json({ ok: true });
   });
-  function alert(name, subject, text, path, origin) {
+  function alert(name, subject, text, path, origin, meta = {}) {
     const row = account(name);
     if (!row?.email || !row.alerts) return;
     // Keep details out of unverified inboxes. The destination still requires login.
     const body = row.verified ? text : "Ada aktivitas baru di SilkPort Market. Masuk untuk memeriksanya.";
+    const safeMeta = row.verified ? meta : { badge: "Notifikasi", title: subject, ctaLabel: "Masuk ke SilkPort" };
     enqueue(row.email, "notice", subject, body, row.verified ? path : "login",
-      origin || "http://127.0.0.1:" + port, Date.now() + 1440 * minute);
+      origin || "http://127.0.0.1:" + port, Date.now() + 1440 * minute, safeMeta);
   }
   let sending = false;
   async function deliver() {
@@ -133,6 +174,7 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
     try {
       const now = Date.now();
       query("DELETE FROM email_links WHERE expires<=?").run(now);
+      query("DELETE FROM pending_registrations WHERE expires<=?").run(now);
       query("DELETE FROM outbox WHERE expires<=?").run(now);
       if (!transport) return;
       const rows = query("SELECT * FROM outbox WHERE local=0 AND nextTry<=? ORDER BY id LIMIT 10").all(now);
@@ -144,7 +186,13 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
           continue;
         }
         try {
-          await transport.sendMail({ from, to: row.recipient, subject: row.subject, text: row.body });
+          await transport.sendMail({
+            from,
+            to: row.recipient,
+            subject: row.subject,
+            text: row.body,
+            ...(row.html ? { html: row.html } : {}),
+          });
           query("DELETE FROM outbox WHERE id=?").run(row.id);
         } catch {
           query("UPDATE outbox SET attempts=attempts+1,nextTry=? WHERE id=?")
@@ -158,5 +206,5 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
   }
   deliver();
   setInterval(deliver, transport ? 5000 : minute).unref();
-  return { issue, alert, account, local };
+  return { issue, sendOtp, alert, account, local };
 }

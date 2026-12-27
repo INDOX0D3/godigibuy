@@ -1,5 +1,71 @@
 ﻿import { mkdirSync, writeFileSync } from "node:fs";
 import { sellers } from "./accounts.js";
+// Exercise layout with a detached copy of the listing data. Restore the live row
+// synchronously so this never changes React state or the test database.
+function checkDesktopRows(role) {
+  const assert = (ok, label) => {
+    if (!ok) throw Error(role + " " + innerWidth + "px: " + label);
+  };
+  const singleLine = el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = [...range.getClientRects()].filter(rect=>rect.width && rect.height);
+    return lines.length && Math.max(...lines.map(r=>r.top)) - Math.min(...lines.map(r=>r.top)) < 6 &&
+      el.scrollWidth <= el.clientWidth + 1;
+  };
+  if (role === "buyer") {
+    const cards = document.querySelectorAll(".my-orders .order-slip");
+    assert(cards.length, "missing buyer order fixture");
+    for (const card of cards) {
+      assert(singleLine(card.querySelector(".order-price b")), "amount wraps");
+      assert(singleLine(card.querySelector(".order-parties [data-group]")), "status wraps");
+    }
+    return;
+  }
+  const table = document.querySelector(role === "seller" ? ".seller-dash .table-0" : ".ops table");
+  const headers = [...table.tHead.rows[0].cells];
+  const row = table.tBodies[0].rows[0];
+  const widths = () => [...row.cells].map(cell=>cell.getBoundingClientRect().width);
+  const aligned = () => {
+    assert(row.cells.length === headers.length, "header count");
+    for (const [i,cell] of [...row.cells].entries()) {
+      const h = headers[i].getBoundingClientRect(), b = cell.getBoundingClientRect();
+      assert(h.width > 0 && Math.abs(h.left-b.left)<1 && Math.abs(h.width-b.width)<1, "header mismatch " + i);
+    }
+  };
+  aligned();
+  if (role === "admin") {
+    assert(singleLine(row.querySelector(".ops-status")), "admin status wraps");
+    assert(singleLine(row.querySelector('[data-label="Stok"]')), "admin stock wraps");
+    return;
+  }
+  const before = widths();
+  const fixture = row.cloneNode(true);
+  const detail = fixture.querySelector("details");
+  detail.querySelector("summary > span:not(.art)").firstChild.textContent = "SilkPort".repeat(20);
+  const description = document.createElement("p");
+  description.textContent = "Deskripsi produk ".repeat(200) + "X".repeat(4000);
+  detail.append(description);
+  fixture.cells[1].textContent = "Rp1.000.000.000.000";
+  fixture.cells[2].textContent = "99999";
+  row.replaceWith(fixture);
+  try {
+    for (const expanded of [false,true,false]) {
+      detail.open = expanded;
+      const cells = [...fixture.cells];
+      assert(table.scrollWidth <= table.clientWidth+1, "table overflow");
+      for (const [i,cell] of cells.entries()) {
+        assert(Math.abs(cell.getBoundingClientRect().width-before[i])<1, "column shifted " + i);
+        assert(cell.scrollWidth<=cell.clientWidth+1,"content escaped " + i);
+        if (i) assert(cell.clientWidth >= [0,120,65,110,90][i], "minimum width " + i);
+      }
+      for (const el of [cells[1],cells[2],cells[3].querySelector(".seller-status"),cells[4].querySelector("button")])
+        assert(singleLine(el), "wrapped " + el.textContent);
+      if (expanded) assert(description.offsetHeight && description.scrollWidth<=description.clientWidth+1,"long description");
+    }
+  } finally { fixture.replaceWith(row); }
+}
+
 export async function inspect({ p, a, s, state, base, browser, id }) {
   const out = "inspection-local";
   mkdirSync(out, { recursive: true });
@@ -43,6 +109,7 @@ export async function inspect({ p, a, s, state, base, browser, id }) {
         "account",
         "support",
         "seller/withdraw",
+        "seller/balance",
         "seller/orders",
         "seller/orders/order",
         "seller/orders/disputed",
@@ -128,6 +195,11 @@ export async function inspect({ p, a, s, state, base, browser, id }) {
             await document.fonts.ready;
             window.scrollTo(0, 0);
           });
+          if ([1024,1280,1366,1920].includes(w) &&
+              ({seller:"seller",admin:"admin/products",buyer:"orders"})[role] === path) {
+            await b.waitForSelector({seller:".table-0 tbody details",admin:".ops table tbody .ops-status",buyer:".my-orders .order-slip"}[role]);
+            await b.evaluate(checkDesktopRows, role);
+          }
           const issues = await b.evaluate(() => {
             const offsets = new Set();
             const main = document.querySelector(".market-main");

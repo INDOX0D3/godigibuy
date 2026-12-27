@@ -57,6 +57,19 @@
 }
 .account-page [role=alert] { background: #fff3f3; color: #a33232; }
 .account-page [role=status] { background: #eef8f3; color: #196348; }
+.otp-card .otp-desc { margin: 0; font-size: 13px; line-height: 1.55; color: #526175; }
+.otp-card .otp-desc strong { color: #111c28; }
+.otp-card .otp-local { margin: 0; padding: 8px 12px; border-radius: 6px; background: #f5f7fa; color: #526175; font-size: 12px; }
+.otp-card .otp-status { padding: 10px 12px; border-radius: 6px; background: #eef8f3; color: #196348; font-size: 12px; }
+.otp-card .otp-input {
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  padding-inline: 18px 8px;
+  height: 56px;
+}
 .account-layout, .help-page {
   display: grid;
   grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);

@@ -9,6 +9,7 @@ import { openDatabase } from "./database.mjs";
 import { configuration } from "./config.mjs";
 import {
   randomBytes,
+  randomInt,
   randomUUID,
   scryptSync,
   timingSafeEqual,
@@ -29,7 +30,7 @@ import { payoutError, sellerFunds, withdrawalQuote, minimumWithdrawal, withdrawa
 import { applyAction, availableFunds, check, clean } from "./transactions.js";
 
 const { port, host, dir, production, site, origins, liveQris, simulation } = configuration();
-if (liveQris && (production || host !== "127.0.0.1" || site || !process.env.AUTOGOPAY_API_KEY?.trim()))
+if (liveQris && (production || host !== "127.0.0.1" || (site && site !== "http://127.0.0.1:" + port) || !process.env.AUTOGOPAY_API_KEY?.trim()))
   throw Error("QRIS lokal memerlukan loopback dan API key.");
 
 const root = import.meta.dirname;
@@ -81,7 +82,7 @@ function credentials(password) {
   const salt = randomBytes(16).toString("hex");
   return [salt, passwordHash(password, salt)];
 }
-function register(input, role) {
+function validateRegistration(input, role, ignoreEmail = null) {
   const existing = role === "seller" && stores.includes(input.store);
   const name = existing ? input.store : clean(input.name, 32),
     email = clean(input.email, 254).toLowerCase();
@@ -90,9 +91,13 @@ function register(input, role) {
     "Username harus 3–32 karakter, diawali huruf atau angka.",
   );
   check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "Email tidak valid.");
+  const pendingNames = ignoreEmail
+    ? query("SELECT name FROM pending_registrations WHERE email<>? AND expires>?").all(ignoreEmail, Date.now()).map(r => r.name)
+    : query("SELECT name FROM pending_registrations WHERE expires>?").all(Date.now()).map(r => r.name);
   check(
     ![
       ...accounts().map((a) => a.name),
+      ...pendingNames,
       ...(existing ? [] : stores),
       ...legacyBuyers,
       "admin",
@@ -104,9 +109,15 @@ function register(input, role) {
     !query("SELECT 1 FROM users WHERE email=?").get(email),
     "Email sudah digunakan.",
   );
+  return { name, email };
+}
+function register(input, role) {
+  const { name, email } = validateRegistration(input, role);
   addUser(name, email, role, ...credentials(input.password));
   return { name, role };
 }
+const otpHash = (email, code) => createHash("sha256").update(email + ":" + code).digest("hex");
+const generateOtp = () => String(randomInt(0, 1000000)).padStart(6, "0");
 transaction(() => {
   if (!query("SELECT 1 FROM market").get()) {
     const file = path.join(root, ".market.json");
@@ -352,14 +363,80 @@ app.post("/api/login", (req, res) => {
   res.json(user);
 });
 app.post("/api/register", (req, res) => {
-  const user = transaction(() => {
-    const u = register(req.body, "buyer");
-    mail.issue(u.name, "verify", req.headers.origin);
-    persist(req.data);
-    return u;
+  const result = transaction(() => {
+    const now = Date.now();
+    query("DELETE FROM pending_registrations WHERE expires<=?").run(now);
+    const email = clean(req.body.email, 254).toLowerCase();
+    const { name } = validateRegistration(req.body, "buyer", email);
+    const [salt, hash] = credentials(req.body.password);
+    const existing = query("SELECT sent_count, last_sent FROM pending_registrations WHERE email=?").get(email);
+    check(
+      !existing || existing.last_sent <= now - 60_000,
+      "Tunggu satu menit sebelum meminta kode OTP baru.",
+      429,
+    );
+    check(!existing || existing.sent_count < 5, "Terlalu banyak permintaan kode OTP. Coba lagi nanti.", 429);
+    const code = generateOtp();
+    const expires = now + 10 * 60_000;
+    query(`INSERT OR REPLACE INTO pending_registrations(email,name,salt,hash,code_hash,attempts,sent_count,last_sent,expires)
+      VALUES(?,?,?,?,?,?,?,?,?)`)
+      .run(email, name, salt, hash, otpHash(email, code), 0, (existing?.sent_count || 0) + 1, now, expires);
+    mail.sendOtp({ email, name, code, expiresMinutes: 10 });
+    return { pending: true, email, expiresIn: 600, resendIn: 60, local: !!mail.local };
   });
-  session(req, res, user);
-  res.json(user);
+  res.json(result);
+});
+app.post("/api/register/resend", (req, res) => {
+  const result = transaction(() => {
+    const now = Date.now();
+    query("DELETE FROM pending_registrations WHERE expires<=?").run(now);
+    const email = clean(req.body.email, 254).toLowerCase();
+    const row = query("SELECT * FROM pending_registrations WHERE email=?").get(email);
+    check(row, "Sesi pendaftaran sudah kedaluwarsa. Silakan daftar ulang.", 404);
+    check(row.last_sent <= now - 60_000, "Tunggu satu menit sebelum mengirim ulang kode OTP.", 429);
+    check(row.sent_count < 5, "Batas kirim ulang kode OTP tercapai. Silakan daftar ulang.", 429);
+    const code = generateOtp();
+    const expires = now + 10 * 60_000;
+    query("UPDATE pending_registrations SET code_hash=?, attempts=0, sent_count=sent_count+1, last_sent=?, expires=? WHERE email=?")
+      .run(otpHash(email, code), now, expires, email);
+    mail.sendOtp({ email, name: row.name, code, expiresMinutes: 10 });
+    return { ok: true, email, expiresIn: 600, resendIn: 60, local: !!mail.local };
+  });
+  res.json(result);
+});
+app.post("/api/register/verify", (req, res) => {
+  const email = clean(req.body.email, 254).toLowerCase();
+  const code = clean(req.body.code, 6);
+  check(/^\d{6}$/.test(code), "Masukkan 6 digit angka kode OTP.");
+  const outcome = transaction(() => {
+    const now = Date.now();
+    query("DELETE FROM pending_registrations WHERE expires<=?").run(now);
+    const row = query("SELECT * FROM pending_registrations WHERE email=?").get(email);
+    if (!row) return { status: 400, error: "Pendaftaran tidak ditemukan atau kode OTP kedaluwarsa. Silakan daftar ulang." };
+    const matched = timingSafeEqual(Buffer.from(otpHash(email, code)), Buffer.from(row.code_hash));
+    if (!matched) {
+      const nextAttempts = row.attempts + 1;
+      if (nextAttempts >= 5) {
+        query("DELETE FROM pending_registrations WHERE email=?").run(email);
+        query("DELETE FROM outbox WHERE recipient=? AND purpose='register_otp'").run(email);
+        return { status: 429, error: "Terlalu banyak percobaan salah. Silakan daftar ulang untuk kode OTP baru." };
+      }
+      query("UPDATE pending_registrations SET attempts=? WHERE email=?").run(nextAttempts, email);
+      return { status: 400, error: "Kode OTP salah. Sisa percobaan: " + (5 - nextAttempts) + "." };
+    }
+    check(!query("SELECT 1 FROM users WHERE email=?").get(email), "Email sudah digunakan.");
+    check(!accounts().some(a => username(a.name) === username(row.name)), "Username sudah digunakan.");
+    addUser(row.name, row.email, "buyer", row.salt, row.hash);
+    query("INSERT INTO email_state(name,verified,alerts) VALUES(?,?,1) ON CONFLICT(name) DO UPDATE SET verified=excluded.verified")
+      .run(row.name, now);
+    query("DELETE FROM pending_registrations WHERE email=?").run(email);
+    query("DELETE FROM outbox WHERE recipient=? AND purpose='register_otp'").run(email);
+    persist(req.data);
+    return { user: { name: row.name, role: "buyer" } };
+  });
+  check(!outcome.error, outcome.error, outcome.status);
+  session(req, res, outcome.user);
+  res.json(outcome.user);
 });
 app.post("/api/logout", (req, res) => {
   sessions.delete(req.sid);

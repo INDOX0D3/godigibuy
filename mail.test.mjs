@@ -23,8 +23,10 @@ let db, browser;
 try {
   await Promise.race([once(server.stdout,"data"), once(server,"exit").then(() => { throw Error("Server failed"); })]);
   db = new DatabaseSync(path.join(dir, "market.sqlite"));
-  const mail = purpose => db.prepare("SELECT body FROM outbox WHERE purpose=? AND recipient=? ORDER BY id DESC").get(purpose, email)?.body;
-  const link = purpose => mail(purpose).split("\n\n")[1];
+  const mailRow = (purpose, to = email) => db.prepare("SELECT subject,body,html FROM outbox WHERE purpose=? AND recipient=? ORDER BY id DESC").get(purpose, to);
+  const mail = (purpose, to = email) => mailRow(purpose, to)?.body;
+  const otp = (to = email) => mail("register_otp", to)?.match(/\b\d{6}\b/)?.[0];
+  const link = (purpose, to = email) => mail(purpose, to)?.match(/https?:\/\/\S+/)?.[0];
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ||
     (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "/usr/bin/chromium") });
   const p = await browser.newPage({ viewport: { width: 360, height: 800 } });
@@ -47,15 +49,24 @@ try {
   await p.fill("input[name=email]",email);
   await p.fill("input[name=password]",password);
   await click(p,"Daftar");
+  await p.waitForSelector(".otp-card");
+  const firstOtp = mailRow("register_otp");
+  assert.ok(firstOtp.html.includes("SilkPort") && firstOtp.html.includes(otp()));
+  assert.equal((await p.request.post(base + "api/login", {
+    headers: { origin: new URL(base).origin },
+    data: { name: "buyer_test", password },
+  })).status(), 401);
+  const wrongOtp = otp() === "000000" ? "111111" : "000000";
+  await p.fill("input[name=code]", wrongOtp);
+  await click(p, "Verifikasi & Aktifkan Akun");
+  await p.getByText(/Kode OTP salah/).waitFor();
+  await p.fill("input[name=code]", otp());
+  await click(p, "Verifikasi & Aktifkan Akun");
   await p.waitForSelector("article");
   assert.equal(new URL(p.url()).hash,"#home");
-  const verification = link("verify");
-  await p.goto(verification);
-  await p.getByText("Email berhasil diverifikasi.").waitFor();
   await p.goto(base + "#account");
   await p.waitForSelector(".verified");
-  await p.goto(verification);
-  await p.getByText(/Tautan sudah dipakai/).waitFor();
+  assert.equal(mail("register_otp"), undefined);
   await p.goto(base + "#support");
   await p.fill("[name=subject]", "Kendala pesanan");
   await p.fill("[name=text]", "Butuh bantuan");
@@ -68,6 +79,11 @@ try {
     data: { name: "other_buyer", email: "other@example.test", password },
   });
   assert.ok(registration.ok());
+  const verifyOther = await other.request.post(base + "api/register/verify", {
+    headers: { origin: new URL(base).origin },
+    data: { email: "other@example.test", code: otp("other@example.test") },
+  });
+  assert.ok(verifyOther.ok());
   const notices = () => db.prepare("SELECT count(*) n FROM outbox WHERE purpose='notice' AND recipient=?").get(email).n;
   const before = db.prepare("SELECT count(*) n FROM outbox").get().n;
   const discussion = await other.request.post(base + "api/discussion", {

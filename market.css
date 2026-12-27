@@ -616,8 +616,41 @@
   align-items: flex-start;
 }
 .seller-dash .table-3 td,
-.seller-dash .table-0 td {
+.seller-dash .table-0 td:first-child {
   overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .seller-dash .table-0 td { overflow-wrap: anywhere; }
+}
+@media (min-width: 801px) {
+  .seller-dash .table-0 {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 680px;
+  }
+  .seller-dash .table-0 :is(th,td) {
+    text-align: left;
+    padding-inline: 10px;
+  }
+  .seller-dash .table-0 :is(th,td):nth-child(2) { width: 164px; min-width: 120px; }
+  .seller-dash .table-0 :is(th,td):nth-child(3) { width: 72px; min-width: 65px; }
+  .seller-dash .table-0 :is(th,td):nth-child(4) { width: 116px; min-width: 110px; }
+  .seller-dash .table-0 :is(th,td):nth-child(5) { width: 104px; min-width: 90px; }
+  .seller-dash .table-0 :is(th,td):not(:first-child),
+  .seller-dash .table-0 :is(.seller-status, button, .variant-detail b) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .seller-dash .table-0 .seller-status { display: inline-flex; align-items: center; line-height: 18px; }
+  .seller-dash .table-0 summary > span:not(.art) { min-width: 0; flex: 1; }
+  .seller-dash .table-0 summary > svg { flex: none; }
+  .seller-dash .table-0 :is(summary, .variant-detail, details p, .decision-note) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .seller-dash .table-0 .variant-detail { flex-wrap: wrap; }
 }
 .sale-line .row small {
   overflow-wrap: anywhere;

@@ -1,5 +1,5 @@
-﻿import React, { useState } from "react";
-import { ArrowLeft, LockKeyhole, Eye, EyeOff } from "lucide-react";
+﻿import React, { useEffect, useState } from "react";
+import { ArrowLeft, LockKeyhole, Eye, EyeOff, MailCheck, RotateCw } from "lucide-react";
 export function Brand({home}) {
   return (
           <a href="#home" className="logo" onClick={home}>
@@ -28,9 +28,154 @@ export async function logout() {
 }
 export function Auth({ post, route }) {
   const [register, setRegister] = useState(route === "register");
+  const [pending, setPending] = useState(null);
+  const [otp, setOtp] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+  function finishLogin(user, isRegister) {
+    const next = isRegister
+      ? "home"
+      : /^room\/\d+$/.test(route)
+        ? route
+        : user.role === "admin"
+          ? "admin"
+          : user.role === "seller"
+            ? ["support", "account", "seller/withdraw"].includes(route)
+              ? route
+              : "seller"
+            : /^login\/(store|product)\/\d+(\/\d+)?$/.test(route)
+              ? route.slice(6)
+              : /^(product|checkout|favorites|wallet|discussion|chat|orders|rekber|support|account|room)(\/|$)/.test(
+                    route,
+                  )
+                ? route
+                : "home";
+    if (isRegister) {
+      try {
+        sessionStorage.setItem("silkport-welcome", user.name);
+      } catch {}
+    }
+    location.replace("/#" + next);
+    location.reload();
+  }
+  if (pending) {
+    return (
+      <main className="auth-screen">
+        <div className="panel otp-card">
+          <a href="#home">
+            <ArrowLeft /> Kembali ke katalog
+          </a>
+          <Brand />
+          <h2>Verifikasi kode OTP</h2>
+          <p className="otp-desc">
+            Kami telah mengirim kode OTP 6 digit ke{" "}
+            <strong>{pending.email}</strong>. Kode berlaku 10 menit.
+          </p>
+          {pending.local && (
+            <p className="otp-local">
+              Mode lokal · Kode OTP tersimpan di antrean uji server.
+            </p>
+          )}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              if (!/^\d{6}$/.test(otp)) {
+                setError("Masukkan 6 digit angka kode OTP.");
+                return;
+              }
+              setBusy(true);
+              setError("");
+              setNotice("");
+              try {
+                const user = await post(
+                  { email: pending.email, code: otp },
+                  "/api/register/verify",
+                );
+                finishLogin(user, true);
+              } catch (err) {
+                setError(err.message);
+                setBusy(false);
+              }
+            }}
+          >
+            <label>
+              Kode OTP (6 digit)
+              <input
+                className="otp-input"
+                name="code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="000000"
+                autoFocus
+                required
+                value={otp}
+                onChange={(e) =>
+                  setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+              />
+            </label>
+            {notice && <div role="status" className="otp-status">{notice}</div>}
+            {error && <div role="alert">{error}</div>}
+            <button className="active" disabled={busy || otp.length !== 6}>
+              <MailCheck />
+              Verifikasi & Aktifkan Akun
+            </button>
+            <button
+              type="button"
+              disabled={busy || cooldown > 0}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                setNotice("");
+                try {
+                  const res = await post(
+                    { email: pending.email },
+                    "/api/register/resend",
+                  );
+                  setCooldown(res.resendIn || 60);
+                  setOtp("");
+                  setNotice("Kode OTP baru telah dikirim ke email kamu.");
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <RotateCw />
+              {cooldown > 0
+                ? `Kirim ulang kode (${cooldown}d)`
+                : "Kirim ulang kode OTP"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setPending(null);
+                setOtp("");
+                setError("");
+                setNotice("");
+              }}
+            >
+              Ganti email atau daftar ulang
+            </button>
+          </form>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className="auth-screen">
       <div className="panel">
@@ -46,28 +191,20 @@ export function Auth({ post, route }) {
             if (busy) return;
             setBusy(true);
             setError("");
+            setNotice("");
             try {
-              const user = await post(
+              const result = await post(
                 Object.fromEntries(new FormData(e.currentTarget)),
                 register ? "/api/register" : "/api/login",
               );
-              const next =
-                register ? "home" : /^room\/\d+$/.test(route) ? route : user.role === "admin"
-                  ? "admin"
-                  : user.role === "seller"
-                    ? ["support", "account", "seller/withdraw"].includes(route) ? route : "seller"
-                    : /^login\/(store|product)\/\d+(\/\d+)?$/.test(route)
-                      ? route.slice(6)
-                      : /^(product|checkout|favorites|wallet|discussion|chat|orders|rekber|support|account|room)(\/|$)/.test(
-                            route,
-                          )
-                        ? route
-                        : "home";
-              if (register) {
-                try { sessionStorage.setItem("silkport-welcome", user.name); } catch {}
+              if (register && result.pending) {
+                setPending(result);
+                setOtp("");
+                setCooldown(result.resendIn || 60);
+                setBusy(false);
+                return;
               }
-              location.replace("/#" + next);
-              location.reload();
+              finishLogin(result, register);
             } catch (e) {
               setError(e.message);
               setBusy(false);
@@ -113,7 +250,7 @@ export function Auth({ post, route }) {
           </label>
           {register && (
             <div>
-              <p>Gunakan minimal 8 karakter. Verifikasi email lewat tautan bersifat opsional.</p>
+              <p>Gunakan minimal 8 karakter. Kode OTP 6 digit akan dikirim ke email untuk mengaktifkan akun.</p>
               <a href="#terms">Ketentuan layanan</a>
               <a href="#privacy">Privasi</a>
             </div>
@@ -128,6 +265,7 @@ export function Auth({ post, route }) {
             type="button"
             onClick={() => {
               setError("");
+              setNotice("");
               setVisible(false);
               setRegister(!register);
             }}

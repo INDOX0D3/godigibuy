@@ -3506,3 +3506,43 @@ img.seller-avatar {
 
 .chat-pages { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 0; font-size:13px; }
 .chat-pages button { padding:8px; min-height:44px; font-size:13px; }
+
+
+.seller-ledger { min-width: 0; font-size: 14px; }
+.seller-ledger .balance-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+  margin-top: 16px; padding: 16px; border: 1px solid var(--line);
+  border-radius: 8px; background: #f7f8fa; font-size: 13px; color: #526176;
+}
+.balance-strip > div { flex: 1 1 140px; }
+.balance-strip strong { display: block; margin-top: 6px; color: var(--navy); font-size: 20px; }
+.seller-ledger .balance-strip a {
+  display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+  padding: 12px 16px; background: var(--navy); color: white; font-weight: 600; border-radius: 8px;
+}
+.balance-strip a svg { color: var(--gold); }
+.seller-ledger p { font-size: 13px; color: #526176; line-height: 1.6; margin: 12px 0 20px; }
+.seller-ledger h4 { font-size: 16px; margin: 0; }
+.seller-ledger .table-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.seller-ledger .table-tools label { position: relative; flex: 1 1 220px; min-width: 0; }
+.seller-ledger .table-tools input { width: 100%; min-width: 0; }
+.seller-ledger .table-tools select { width: auto; }
+.balance-entry {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 16px 0; border-top: 1px solid var(--line);
+}
+.balance-entry > div { min-width: 0; overflow-wrap: anywhere; }
+.balance-entry a { font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.balance-entry small { display: block; font-size: 12px; color: #59687a; line-height: 1.5; margin-top: 4px; }
+.balance-entry strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.balance-entry .held small { display: flex; align-items: center; gap: 4px; color: #815918; margin: 0 0 4px; }
+.wallet-history .movement a { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .seller-ledger .balance-strip { display: grid; gap: 12px; }
+  .seller-ledger .balance-strip > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; }
+  .seller-ledger .balance-strip strong { font-size: 16px; margin-top: 0; }
+  .seller-ledger .table-tools select { width: 100%; }
+  .balance-entry { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .balance-entry strong.held { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .balance-entry .held small { margin: 0; }
+}

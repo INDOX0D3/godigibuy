@@ -14,6 +14,7 @@
 !config.mjs
 !database.mjs
 !account-mail.mjs
+!mail-templates.mjs
 !healthcheck.mjs
 !migrations/
 migrations/*

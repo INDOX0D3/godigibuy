@@ -76,6 +76,15 @@ try {
       await p.fill("[name=email]", name + "@example.test");
     await p.fill("[name=password]", password);
     await p.locator(".auth-screen .active").click();
+    if (screen === "register") {
+      await p.waitForSelector(".otp-card");
+      const mailDb = new DatabaseSync(path.join(dir, "market.sqlite"), { readOnly: true });
+      const code = mailDb.prepare("SELECT body FROM outbox WHERE purpose='register_otp' AND recipient=? ORDER BY id DESC")
+        .get((name + "@example.test").toLowerCase())?.body?.match(/\b\d{6}\b/)?.[0];
+      mailDb.close();
+      await p.fill("input[name=code]", code);
+      await p.locator(".otp-card .active").click();
+    }
     await p.waitForSelector(".auth-screen", { state: "hidden" });
     return p;
   }
@@ -236,7 +245,7 @@ try {
   await p.waitForSelector("article");
   assert.equal((await tryBadge(p,"trusted")).status(),403);
   assert.equal(new URL(p.url()).hash, "#home");
-  assert.equal((await state(p)).user.verified, null);
+  assert.ok((await state(p)).user.verified);
   await p.locator(".home-promo").waitFor();
   await p.locator(".listing-card .verified-store").first().waitFor();
   const card = p.locator(".listing-card").filter({hasText:"Produk uji"});
@@ -428,6 +437,15 @@ try {
   await a.goto(base + "#admin/escrow");
   await a.reload();
   await a.locator("td").getByText("Menunggu konfirmasi").waitFor();
+  await s.goto(base + "#seller");
+  await s.reload();
+  await button(s, "Menu seller");
+  await s.getByRole("link",{name:"Saldo",exact:true}).click();
+  await s.locator(".balance-strip").getByText("Rp200.000",{exact:true}).waitFor();
+  await s.getByLabel("Filter riwayat saldo").selectOption("held");
+  const heldOrder = (await state(p)).rooms[0];
+  await s.locator(".balance-entry").getByText("Pesanan #ORDER-"+heldOrder.id).waitFor();
+  assert.equal(await s.locator(".balance-entry .held").count(),1);
   await s.goto(base + "#seller/incoming");
   await s.reload();
   await s.setViewportSize({ width: 320, height: 820 });
@@ -724,6 +742,12 @@ try {
   assert.equal((await state(restored)).adjustments.length, 2);
   await manage("toko_uji", "Kelola saldo", 5000);
   assert.equal((await state(s)).adjustments[0].amount, 5000);
+  await s.goto(base+"#seller/balance");
+  await s.reload();
+  await s.getByLabel("Filter riwayat saldo").selectOption("adjust");
+  await s.locator(".balance-entry").getByText("+Rp5.000",{exact:true}).waitFor();
+  await s.getByLabel("Filter riwayat saldo").selectOption("withdraw");
+  await s.locator(".balance-entry").getByText("Penarikan saldo",{exact:true}).first().waitFor();
   assert.ok((await state(a)).logs[0].action.includes("Penyesuaian uji internal"));
   await restored.goto(base + "#rekber/buat");
   await restored.reload();
@@ -750,6 +774,8 @@ try {
   await restored.goto(base + "#wallet");
   await restored.reload();
   await restored.locator(".wallet-summary").getByText("Rp12.000").waitFor();
+  const payment = restored.getByRole("link",{name:"Pembayaran #ORDER-"+deal.id,exact:true});
+  assert.equal(await payment.getAttribute("href"),"#room/"+deal.id);
   await restored.close();
   await fresh.close();
   await a.setViewportSize({ width: 1280, height: 860 });

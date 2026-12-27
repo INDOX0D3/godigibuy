@@ -1071,6 +1071,84 @@ function Rekber({
 }
 
 const BankPicker = React.lazy(() => import("./BankPicker.jsx"));
+function SellerBalance({data, seller, sales, held, withdrawable}) {
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const entries = [];
+  for (const order of sales) {
+    const done = order.status === "Selesai";
+    const type = order.esc ? "Rekber" : "Langsung Bayar";
+    const status = orderStatus(order);
+    const note = done ? "Dana tersedia" : status === "Dikirim" && !order.esc && Number.isFinite(releaseAt(order))
+      ? "Menunggu konfirmasi atau otomatis cair " + time(releaseAt(order))
+      : status;
+    entries.push({
+      kind: done ? "orders" : "held", t: done ? order.completedAt || order.id : order.createdAt || order.id,
+      order: order.id, title: "Pesanan #ORDER-" + order.id,
+      note: [order.name, type, note].filter(Boolean).join(" · "), amount: order.price
+    });
+  }
+  for (const order of data.rooms) {
+    if (order.s !== seller || !order.price || !["Dibatalkan","Dana dikembalikan"].includes(order.status)) continue;
+    entries.push({kind:"orders",order:order.id,t:order.refundedAt || order.id,
+      title:"Pesanan #ORDER-" + order.id, note:order.name + " · " + order.status, amount:0});
+  }
+  for (const x of data.adjustments || []) {
+    if (x.account === seller) entries.push({kind:"adjust",title:"Koreksi saldo oleh admin",
+      t:x.t,amount:x.amount,note:x.amount < 0 ? "Pengurangan saldo" : "Penambahan saldo"});
+  }
+  for (const w of data.withdraw) {
+    if (w.s !== seller) continue;
+    entries.push({kind:"withdraw",title:"Penarikan saldo",amount:-w.amount,t:w.t,
+      note:[w.bank, w.last4 && "•••• " + w.last4, w.status || "Selesai"].filter(Boolean).join(" · ")});
+    if (w.status === "Ditolak") entries.push({kind:"withdraw",title:"Pengembalian penarikan",
+      amount:w.amount,t:w.reviewedAt || w.t,note:"Penarikan ditolak"});
+  }
+  const query = search.trim().toLowerCase();
+  const matches = entries.filter(e => (filter === "all" || filter === e.kind ||
+    (filter === "orders" && e.kind === "held")) &&
+    (e.title + " " + e.note).toLowerCase().includes(query)).sort((a,b)=>b.t-a.t);
+  const pages = Math.max(1, Math.ceil(matches.length / 10));
+  const current = Math.min(page,pages-1);
+  return <section className="seller-ledger">
+    <div className="balance-strip">
+      <div>Bisa ditarik<strong>{money(withdrawable)}</strong></div>
+      <div>Saldo tertahan<strong>{money(held)}</strong></div>
+      <a href="#seller/withdraw"><Landmark size={16}/> Tarik saldo</a>
+    </div>
+    <p>Langsung Bayar cair saat pembeli mengonfirmasi penerimaan atau 72 jam setelah pengiriman. Dana Rekber cair setelah admin merilisnya.</p>
+    <h4>Riwayat saldo</h4>
+    <div className="table-tools">
+      <label><Search/><input type="search" aria-label="Cari riwayat saldo" placeholder="Cari pesanan atau produk"
+        value={search} onChange={e=>{setSearch(e.target.value); setPage(0);}}/></label>
+      <select aria-label="Filter riwayat saldo" value={filter} onChange={e=>{setFilter(e.target.value); setPage(0);}}>
+        <option value="all">Semua riwayat</option>
+        <option value="held">Dana tertahan</option>
+        <option value="orders">Pesanan</option>
+        <option value="adjust">Koreksi admin</option>
+        <option value="withdraw">Penarikan</option>
+      </select>
+    </div>
+    {!matches.length && <p role="status">{entries.length ? "Tidak ada riwayat yang cocok." : "Belum ada pesanan, koreksi saldo, atau penarikan."}</p>}
+    {matches.slice(current*10,current*10+10).map(e=>
+      <div className="balance-entry" key={[e.kind,e.order,e.title,e.t,e.amount].join(":")}>
+        <div>{e.order ? <a href={"#room/"+e.order+"/seller"}>{e.title}</a> : <b>{e.title}</b>}
+          <small>{e.note}</small><small>{time(e.t)}</small>
+        </div>
+        <strong className={e.kind==="held" ? "held" : e.amount>0 ? "credit" : ""}>
+          {e.kind==="held" ? <small><Clock size={13}/> Ditahan</small> : e.amount>0 ? "+" : e.amount<0 ? "−" : ""}
+          {money(Math.abs(e.amount))}
+        </strong>
+      </div>)}
+    {pages>1 && <div className="chat-pages">
+      <button disabled={!current} onClick={()=>setPage(current-1)}>Sebelumnya</button>
+      <span>{current+1} / {pages}</span>
+      <button disabled={current+1===pages} onClick={()=>setPage(current+1)}>Berikutnya</button>
+    </div>}
+  </section>;
+}
+
 function Payout({ seller, account, held, withdrawable, rules, simulation, save, busy }) {
   const [input, setInput] = useState("");
   const amount = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(input) ? Number(input.replaceAll(".", "")) : NaN;
@@ -1429,7 +1507,7 @@ function App() {
   const buying = React.useRef(null);
   useEffect(()=>{buying.current=null},[route]);
   useEffect(() => { sellerDrawer.current?.close(); }, [route]);
-  const sellerLabels = ["Produk", "Tambah produk", "Chat", "Withdraw", "Pesanan", "Profil Toko"];
+  const sellerLabels = ["Produk", "Tambah produk", "Chat", "Withdraw", "Pesanan", "Profil Toko", "Saldo"];
   const sellerRoutes = [
     "seller",
     "seller/new",
@@ -1437,6 +1515,7 @@ function App() {
     "seller/withdraw",
     "seller/incoming",
     "seller/profile",
+    "seller/balance",
   ];
   const tab =
     path === "seller"
@@ -1784,7 +1863,7 @@ function App() {
       entries.push({
         t: r.id,
         amount: -r.total,
-        label: "Pembayaran · " + r.name,
+        label: "Pembayaran #ORDER-" + r.id,
         order: r.id,
       });
     if (["Dibatalkan", "Dana dikembalikan"].includes(r.status))
@@ -3238,6 +3317,8 @@ function App() {
             "—"
           ),
         ]);
+    } else if (!admin && title === "Saldo") {
+      form = <SellerBalance data={d} seller={seller} sales={sales} held={held} withdrawable={withdrawable} />;
     } else if (title === "Withdraw") {
       headers = ["Waktu", "Rekening", "Jumlah", "Status"];
       rows = d.withdraw
@@ -3430,7 +3511,7 @@ function App() {
         </AdminLayout>
       );
     const pending = rooms.filter(r => r.s === seller && awaitingSeller(r)).length;
-    const sellerIcons = [Package, PackagePlus, MessageCircle, Wallet, ShoppingBag, Store];
+    const sellerIcons = [Package, PackagePlus, MessageCircle, Landmark, ShoppingBag, Store, Wallet];
     content = (
       <>
         <div className="seller-toolbar">
@@ -3449,7 +3530,7 @@ function App() {
               <div><span>Toko saya</span><b>{username(seller)}</b></div>
               <button aria-label="Tutup menu" onClick={() => sellerDrawer.current.close()}><X /></button>
             </div>
-            {[0, 1, 4, 2, 3, 5].map(i => {
+            {[0, 1, 4, 2, 6, 3, 5].map(i => {
               const Icon = sellerIcons[i];
               return (
                 <a key={i} href={"#" + sellerRoutes[i]} aria-current={tab === i ? "page" : undefined}
@@ -3464,7 +3545,7 @@ function App() {
             </a>
           </div>
         </dialog>
-        <div className="banner seller-overview" data-expanded={showOverview}>
+        {title !== "Saldo" && <div className="banner seller-overview" data-expanded={showOverview}>
           <div>
             <span>
               <Wallet /> Saldo toko
@@ -3496,7 +3577,7 @@ function App() {
             <span>Produk aktif</span>
             <b>{available.filter((x) => x.s === seller).length}</b>
           </div>
-        </div>
+        </div>}
         {!paused && inactivity >= 23*3600000 && inactivity < 86400000 &&
           <p role="status">Toko akan tutup otomatis pukul {time(d.sellerActivity[seller]+86400000)}. Lanjutkan aktivitas untuk tetap buka.</p>}
         <div className="shop-access">

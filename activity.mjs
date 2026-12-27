@@ -4,18 +4,48 @@ import { transferAmount } from "./payout.js";
 export function orderNotice(mail, room, title, origin) {
   const text = "Pesanan #" + room.id + " · " + title + ". Buka ruang transaksi untuk melihat detail.";
   for (const person of new Set([room.buyer, room.s])) {
-    if (person) mail.alert(person, title + " di SilkPort", text, "room/" + room.id, origin);
+    if (person) {
+      mail.alert(person, title + " di SilkPort", text, "room/" + room.id, origin, {
+        badge: "Pesanan",
+        title,
+        details: [
+          { label: "ID Pesanan", value: "#" + room.id },
+          { label: "Status", value: title },
+        ],
+        ctaLabel: "Buka Pesanan",
+      });
+    }
   }
 }
 
 export function activity(mail, data, actor, action, payload, origin) {
-  const send = (to, title, body, path) => mail.alert(to, title, body, path, origin);
+  const send = (to, title, body, path, meta) => mail.alert(to, title, body, path, origin, meta);
   const x = payload;
   if (action === "order") {
     const r = data.rooms[0];
     if (!r.price) return; // Opening an empty chat is not a message.
-    send(r.s, "Pesanan baru di SilkPort", "Pesanan #" + r.id + " dari " + username(r.buyer) + " menunggu tanggapanmu.", "room/" + r.id);
-    send(r.buyer, "Pesanan berhasil dibuat", "Pesanan #" + r.id + " menunggu persetujuan " + username(r.s) + ".", "room/" + r.id);
+    const totalText = r.total ? "Rp" + Number(r.total).toLocaleString("id-ID") : null;
+    send(r.s, "Pesanan baru di SilkPort", "Pesanan #" + r.id + " dari " + username(r.buyer) + " menunggu tanggapanmu.", "room/" + r.id, {
+      badge: "Orderan Masuk",
+      title: "Ada pesanan baru masuk",
+      details: [
+        { label: "ID Pesanan", value: "#" + r.id },
+        { label: "Pembeli", value: username(r.buyer) },
+        ...(r.name ? [{ label: "Produk", value: r.name }] : []),
+        ...(totalText ? [{ label: "Total", value: totalText }] : []),
+      ],
+      ctaLabel: "Tanggapi Pesanan",
+    });
+    send(r.buyer, "Pesanan berhasil dibuat", "Pesanan #" + r.id + " menunggu persetujuan " + username(r.s) + ".", "room/" + r.id, {
+      badge: "Pesanan",
+      title: "Pesanan berhasil dibuat",
+      details: [
+        { label: "ID Pesanan", value: "#" + r.id },
+        { label: "Toko", value: username(r.s) },
+        ...(totalText ? [{ label: "Total", value: totalText }] : []),
+      ],
+      ctaLabel: "Lihat Pesanan",
+    });
     return;
   }
   if (action === "room") {
@@ -27,7 +57,15 @@ export function activity(mail, data, actor, action, payload, origin) {
       for (const recipient of new Set([r.s, r.buyer])) {
         if (!recipient || recipient === actor.name) continue;
         send(recipient, "Pesan baru di " + channel, author + " mengirim pesan di " + channel +
-          ". Buka SilkPort untuk membacanya.", "room/" + r.id);
+          ". Buka SilkPort untuk membacanya.", "room/" + r.id, {
+          badge: "Chat Baru",
+          title: "Pesan baru di " + channel,
+          details: [
+            { label: "Pengirim", value: author },
+            { label: "Ruang", value: r.price ? "Pesanan #" + r.id : "Chat umum" },
+          ],
+          ctaLabel: "Balas Pesan",
+        });
       }
     } else if (x.rating) {
       send(r.s, "Ulasan baru di SilkPort", "Pembeli memberi ulasan untuk pesanan #" + r.id + ".", "room/" + r.id);

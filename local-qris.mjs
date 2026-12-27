@@ -216,6 +216,40 @@ export function setup({ transaction, load, persist, accounts, mail, port, backgr
           qr:data.qr_string });
       });
       schedule(load().qris.find(p => p.ref === draft.ref));
+      try {
+        const pending = load().qris.find(p => p.ref === draft.ref);
+        if (pending?.status === "pending") {
+          const topup = pending.action === "topup";
+          const total = "Rp" + pending.amount.toLocaleString("id-ID");
+          const until = new Date(deadline(pending)).toLocaleString("id-ID", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "Asia/Jakarta",
+          }) + " WIB";
+          mail?.alert?.(
+            pending.name,
+            "Menunggu pembayaran QRIS · " + total,
+            "Pembayaran QRIS untuk " + (topup ? "top up saldo" : "pesanan") +
+              " sudah dibuat. Selesaikan pembayaran sesuai nominal sampai 3 digit terakhir sebelum batas waktu 10 menit.",
+            topup ? "wallet" : "orders",
+            "http://127.0.0.1:" + port,
+            {
+              badge: "Pembayaran Tertunda",
+              title: "Menunggu pembayaran QRIS",
+              details: [
+                { label: "Jenis", value: topup ? "Top up saldo" : "Pembayaran pesanan" },
+                { label: "Kode unik", value: String(pending.code) },
+                { label: "Total bayar", value: total },
+                { label: "Batas waktu", value: until },
+              ],
+              ctaLabel: "Lanjutkan Pembayaran",
+              footnote: "Jangan melakukan pembayaran ganda. Status akan terkonfirmasi otomatis setelah pembayaran masuk.",
+            },
+          );
+        }
+      } catch (err) {
+        console.warn("Notifikasi email QRIS tertunda gagal dijadwalkan", err.message);
+      }
     } catch {
       // A timed-out generate may already have created a real invoice.
       change(draft.ref, p => { p.status = "review"; });

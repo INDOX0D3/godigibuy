@@ -517,7 +517,7 @@ aside {
   color: #eace9c;
   gap: 4px;
 }
-.room-title h2 {
+.room-title :is(h1, h2) {
   color: white;
   font-size: 17px;
   margin: 0 0 4px;
@@ -586,7 +586,7 @@ aside {
 }
 .bubble time {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   text-align: right;
   color: #687484;
   margin-top: 2px;
@@ -869,7 +869,7 @@ output {
     font-size: 16px;
   }
   small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .art {
     font-size: 4vw;
@@ -1345,7 +1345,7 @@ td .mini {
   text-overflow: ellipsis;
 }
 .checkout-store svg { width: 16px; height: 16px; flex-shrink: 0; }
-.checkout-store .new-seller { flex-shrink: 0; font-size: 11px; line-height: 16px; }
+.checkout-store .new-seller { flex-shrink: 0; font-size: 12px; line-height: 16px; }
 .checkout-warranty svg { width: 16px; height: 16px; }
 .checkout-item .art {
   width: var(--thumb);
@@ -1565,7 +1565,7 @@ td .mini {
 .discussion-role {
   display: inline-block;
   margin-left: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 6px;
   padding: 2px 8px;
@@ -1582,7 +1582,7 @@ td .mini {
   margin: auto;
 }
 .deal-heading,
-.deal-heading h2,
+.deal-heading h1,
 .deal-heading label,
 .deal-tabs,
 .deal-list a,
@@ -1595,7 +1595,7 @@ td .mini {
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
-.deal-heading h2 {
+.deal-heading h1 {
   margin: 0 auto 0 0;
 }
 .deal-heading label {
@@ -2372,7 +2372,7 @@ form.product-editor {
   max-width: 800px;
   margin: auto;
 }
-.conversation-list h2 {
+.conversation-list :is(h1, h2) {
   margin: 0 0 16px;
 }
 .inbox-tabs {
@@ -2478,7 +2478,7 @@ form.product-editor {
   }
   .inbox-tabs span {
     padding: 2px 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .inbox-chat .seller-avatar {
     width: 32px;
@@ -2489,7 +2489,7 @@ form.product-editor {
     gap: 8px;
   }
   .inbox-chat time {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (max-width: 400px) {
@@ -3209,7 +3209,7 @@ img.seller-avatar {
 .room-contact:has(.seller-avatar) {
   padding-left: 52px;
 }
-.room-contact h2 {
+.room-contact :is(h1, h2) {
   margin: 0;
   line-height: 22px;
   font-size: 16px;
@@ -3223,13 +3223,13 @@ img.seller-avatar {
   vertical-align: top;
   gap: 4px;
 }
-.room-contact h2 .buyer-handle,
+.room-contact :is(h1, h2) .buyer-handle,
 .room-contact .shop-identity > span:not(.seller-avatar) {
   display: block;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.room-contact h2 .shop-identity {
+.room-contact :is(h1, h2) .shop-identity {
   display: flex;
   width: fit-content;
 }
@@ -3300,7 +3300,7 @@ img.seller-avatar {
 .history-heading {
   flex-wrap: wrap;
 }
-.history-heading h2 {
+.history-heading h1 {
   margin: 0;
 }
 .history-heading label {

@@ -1,4 +1,4 @@
-/* Rombak tahap 1: home, detail produk, checkout. Diimpor terakhir. */
+/* Gaya bersama hasil rombak. Diimpor terakhir: token, komponen, lalu halaman. */
 :root {
   --ui-ink: #111c28;
   --ui-muted: #586577;
@@ -9,8 +9,45 @@
   --ui-shadow: 0 1px 2px #111c280a, 0 6px 20px #111c280f;
   --ui-tap: 44px;
 }
-body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="checkout"])) {
-  background: #f5f6f8;
+body { background: #f5f6f8; }
+
+/* Judul halaman: satu h1 per halaman */
+:is(.market-main, .auth-screen) .page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.5px;
+  color: var(--ui-ink);
+}
+.market-main :is(.narrow, .seller-dash .panel, .policy-page) > .page-title { margin-bottom: 16px; }
+.auth-screen .panel:not(.access-card) .page-title { margin: 8px 0 24px; }
+.market-main .public-room .page-title { color: #fff; font-size: 17px; margin-bottom: 4px; }
+@media (min-width: 741px) { .market-main .page-title { font-size: 24px; } .market-main .thread-rail .page-title { font-size: 20px; } }
+
+/* Kartu */
+.market-main :is(.panel, .shop-access, .order-slip), .auth-screen .panel {
+  border: 0;
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+.market-main .seller-overview { border-radius: var(--ui-radius); }
+.market-main :is(button.active, .button-link), .auth-screen button.active { border-radius: 12px; }
+
+/* Halaman kosong atau tidak tersedia */
+.market-main .blank-state { display: grid; justify-items: center; gap: 12px; padding: 40px 20px; text-align: center; }
+.market-main .blank-state > .page-title { margin: 0; font-size: 18px; }
+.market-main .blank-state > svg { width: 32px; height: 32px; color: var(--ui-gold); }
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-tap);
+  padding: 0 18px;
+  background: var(--ui-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* Home */
@@ -25,18 +62,18 @@ body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="
   background: #e1bf86;
   color: var(--ui-ink);
 }
-.market-main[data-page="home"] .category-chips button { min-height: var(--ui-tap); font-size: 14px; }
-.market-main[data-page="home"] .listing-card {
+.market-main .category-chips button { min-height: var(--ui-tap); font-size: 14px; }
+.market-main .listing-card {
   border: 0;
   border-radius: var(--ui-radius);
   box-shadow: var(--ui-shadow);
   overflow: hidden;
 }
-.market-main[data-page="home"] .listing-card section { padding: 12px; }
-.market-main[data-page="home"] .listing-card section h3 { font-size: 14px; }
-.market-main[data-page="home"] .listing-card strong { font-size: 18px; color: var(--ui-gold); }
-.market-main[data-page="home"] .listing-card :is(small, .listing-stats, .listing-shop) { font-size: 12px; }
-.market-main[data-page="home"] .listing-card .like { width: var(--ui-tap); height: var(--ui-tap); border-radius: 50%; }
+.market-main .listing-card section { padding: 12px; }
+.market-main .listing-card section h3 { font-size: 14px; }
+.market-main .listing-card strong { font-size: 18px; color: var(--ui-gold); }
+.market-main .listing-card :is(small, .listing-stats, .listing-shop) { font-size: 12px; }
+.market-main .listing-card .like { width: var(--ui-tap); height: var(--ui-tap); border-radius: 50%; }
 
 /* Detail produk */
 .market-main[data-page="product"] .product-view { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
@@ -87,16 +124,64 @@ body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="
 .market-main[data-page="checkout"] :is(.option-guide summary, .purchase-consent summary) { min-height: var(--ui-tap); display: flex; align-items: center; }
 .market-main[data-page="checkout"] .purchase-consent button { min-height: 48px; border-radius: 12px; }
 
-/* Target sentuh di mobile untuk ketiga halaman */
-@media (max-width: 680px) {
-  body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="checkout"])) {
-    & .market-header .tools > :is(a, button) { min-height: var(--ui-tap); justify-content: center; display: flex; align-items: center; min-width: 34px; }
-    & .market-header .tools { gap: 0; }
-    & .market-header nav { gap: 6px; }
-    & .market-header .tools .wallet-link span { display: none; }
-    & .market-main :is(input[type="search"], select, button:not(.like)) { min-height: var(--ui-tap); }
-    & .market-main :is(a.back, button.back) { min-height: var(--ui-tap); }
+/* Target sentuh di mobile, semua halaman. Sakelar dan ikon dalam kolom isian punya ukuran sendiri. */
+@media (max-width: 740px) {
+  .market-header .tools > :is(a, button) { min-height: var(--ui-tap); min-width: 34px; display: flex; align-items: center; justify-content: center; }
+  .market-header .tools { gap: 0; }
+  .market-header nav { gap: 6px; }
+  .market-header .tools .wallet-link span { display: none; }
+  .market-header .logo { min-height: var(--ui-tap); }
+  .market-main :is(input[type="search"], input[type="text"], input[type="number"], input[type="password"], input:not([type]), select),
+  .market-main button:not(.like, .image-expand, [role="switch"], label button),
+  .auth-screen :is(form > button, .active) { min-height: var(--ui-tap); }
+  .market-main :is(.shop-links, .inbox-tabs, .policy-links) a { min-height: var(--ui-tap); display: flex; align-items: center; justify-content: center; }
+  .market-main .listing-shop { min-height: 40px; }
+  .market-main .shop-links { margin-top: 12px; }
+  .market-main .fulfill > a { min-height: var(--ui-tap); width: 100%; }
+  .market-main .fulfill button { flex: 1 1 0; padding-inline: 8px; white-space: nowrap; }
+  .auth-screen .panel > a:first-child { min-height: var(--ui-tap); }
+}
+
+/* Ikon mata tidak boleh menutupi garis kolom kata sandi */
+.auth-screen label button { background: transparent; top: 50%; bottom: auto; transform: translateY(-50%); }
+
+/* Pesanan */
+.market-main .my-orders { padding: 0; }
+.my-orders .order-slip { overflow: hidden; }
+.my-orders .order-price b { color: var(--ui-gold); }
+
+.market-main .deal-heading > .page-title { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+/* Rekber: status tetap satu baris, tanggal yang mengalah */
+.market-main .deal-list a > div:nth-child(2) { max-width: none; flex: none; }
+.market-main .deal-list .seller-status { white-space: nowrap; }
+
+/* Chat: ".room-order span" tidak boleh mengubah kotak gambar */
+.room-order span.order-thumb { display: grid; }
+.market-main .conversation { overflow: hidden; }
+.market-main .buyer-room { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+
+/* Saldo */
+.market-main .wallet-page > .page-title { grid-column: 1 / -1; }
+
+/* Dashboard seller: navigasi tetap di desktop, laci di layar kecil */
+.seller-side { display: none; }
+.seller-main { min-width: 0; }
+@media (min-width: 1024px) {
+  .seller-shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .seller-shell .seller-side {
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    position: sticky;
+    top: 84px;
+    min-height: 0;
+    padding: 12px;
+    background: var(--ui-surface);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
   }
+  .seller-shell .seller-toolbar { display: none; }
 }
 
 /* Menu akun pindah ke tab Akun di mobile */
@@ -117,7 +202,7 @@ body:has(.market-main:is([data-page="home"], [data-page="product"], [data-page="
     box-shadow: var(--ui-shadow);
     overflow: hidden;
   }
-  .account-menu > :is(a, button) {
+  .market-main .account-menu > :is(a, button) {
     width: 100%;
     display: flex;
     align-items: center;
@@ -184,3 +269,18 @@ div.ops :focus-visible { outline-color: #b88c45; }
   div.ops td[data-label="Aksi"] button { width: 100%; justify-content: center; margin: 0; }
   div.ops td[data-label="Aksi"] .account-tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 }
+
+/* Layar 320px: lima ikon header dan lima filter tetap muat */
+@media (max-width: 350px) {
+  .market-header .tools > :is(a, button) { min-width: 30px; padding-inline: 5px; }
+  .my-orders .history-tabs { gap: 2px; }
+  .my-orders .history-tabs button { padding: 0 3px; }
+  .market-main .listing-shop .new-seller { display: none; }
+}
+/* Rail admin menyempit di laptop kecil: logo ikut mengecil */
+@media (min-width: 941px) and (max-width: 1200px) {
+  div.ops .ops-brand { padding-inline: 10px; gap: 4px; }
+  div.ops .ops-brand .logo { font-size: 14px; gap: 4px; }
+  div.ops .ops-brand .logo svg { width: 22px; height: 22px; }
+}
+@media (min-width: 1024px) { .seller-shell .seller-dash .table-0 { min-width: 0; } }

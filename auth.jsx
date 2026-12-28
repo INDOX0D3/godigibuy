@@ -74,7 +74,7 @@ export function Auth({ post, route }) {
             <ArrowLeft /> Kembali ke katalog
           </a>
           <Brand />
-          <h2>Verifikasi kode OTP</h2>
+          <h1 className="page-title">Verifikasi kode OTP</h1>
           <p className="otp-desc">
             Kami telah mengirim kode OTP 6 digit ke{" "}
             <strong>{pending.email}</strong>. Kode berlaku 10 menit.
@@ -183,7 +183,7 @@ export function Auth({ post, route }) {
           <ArrowLeft /> Kembali ke katalog
         </a>
         <Brand />
-        <h2>{register ? "Buat akun" : "Masuk ke akun"}</h2>
+        <h1 className="page-title">{register ? "Buat akun" : "Masuk ke akun"}</h1>
         <form
           key={String(register)}
           onSubmit={async (e) => {

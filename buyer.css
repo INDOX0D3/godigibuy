@@ -362,7 +362,7 @@
   .seller-handle { width: 100%; }
   .seller-score { flex-basis: 100%; margin: 0; }
   .seller-presence { grid-column: 1 / -1; }
-  .product-seller .market-hours { font-size: 11px; padding: 5px 6px; }
+  .product-seller .market-hours { font-size: 12px; padding: 5px 6px; }
   .product-seller .delivery-estimate { margin-top: 12px; font-size: 12px; gap: 4px 8px; }
 }
 @container (max-width: 320px) {
@@ -587,7 +587,7 @@
   width: fit-content;
   background: #e7ecf2;
   color: #506074;
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 10px;
   border-radius: 6px;
 }
@@ -616,7 +616,7 @@
 .thread-head {
   padding: 18px 16px 14px;
 }
-.threads .thread-head h2 {
+.threads .thread-head :is(h1, h2) {
   margin: 0;
   font-size: 20px;
 }
@@ -729,7 +729,7 @@
   right: var(--inset);
   top: var(--inset);
   line-height: 20px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .thread-row:has(.seller-avatar) .thread-body {
   padding-left: 48px;
@@ -890,7 +890,7 @@
     border: 0;
   }
   .product-facts span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .purchase-side h2 {
     font-size: 21px;
@@ -975,7 +975,7 @@
 .market-main .seller-dash > .panel,
 .market-main .rekber-hub > .panel:last-child,
 .market-main .wallet-page > .panel { margin-bottom: 0; }
-.market-main .narrow > :is(h2,h3):first-child { margin-top: 0; }
+.market-main .narrow > :is(h1,h2,h3):first-child { margin-top: 0; }
 .market-main .narrow > :last-child { margin-bottom: 0; }
 .market-main :is(.deal-heading, .deal-guidance, .product-view, .product-copy, .storefront, .seller-overview, .shop-access) {
   margin-bottom: var(--section-gap);

@@ -104,7 +104,7 @@
   .highlights .highlight-products .art { width: 56px; height: 56px; }
   .recent-sales li { gap: 8px; }
   .recent-sales li a, .highlight-products b { font-size: 13px; }
-  .recent-sales time { max-width: 68px; font-size: 11px; }
+  .recent-sales time { max-width: 68px; font-size: 12px; }
   .sales-live { font-size: 0; gap: 0; }
 }
 .home-promo,
@@ -245,7 +245,7 @@
   border-radius: 5px;
   color: #516175;
   background: #edf1f5;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 14px;
   vertical-align: middle;
@@ -345,7 +345,7 @@
     gap: 4px;
     min-height: 58px;
     color: #586578;
-    font-size: 11px;
+    font-size: 12px;
     border-top: 3px solid transparent;
   }
   .mobile-dock a[aria-current] {

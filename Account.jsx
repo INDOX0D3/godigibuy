@@ -92,7 +92,7 @@ export function Account({ path, token, data, post, refresh, admin = false }) {
   if (!settings) return <div className="panel account-page access-card">
     {!done && <a href={forgot && !user ? "#login" : home}><ArrowLeft /> {forgot && !user ? "Kembali ke login" : "Kembali"}</a>}
     <Brand />
-    <h2>{verify ? "Verifikasi email" : forgot ? "Lupa kata sandi" : "Atur ulang kata sandi"}</h2>
+    <h1 className="page-title">{verify ? "Verifikasi email" : forgot ? "Lupa kata sandi" : "Atur ulang kata sandi"}</h1>
     {verify ? <>
       {!message && !error && <p>Memeriksa tautan…</p>}
       {feedback}
@@ -112,7 +112,7 @@ export function Account({ path, token, data, post, refresh, admin = false }) {
     </>}
   </div>;
   return <div className="account-page account-layout">
-    {!admin && <h2>Pengaturan akun</h2>}
+    {!admin && <h1 className="page-title">Pengaturan akun</h1>}
     {user?.email && <div className="panel profile-settings">
       <div className="profile-band">
         <span aria-hidden="true">{user.name[0].toUpperCase()}</span>
@@ -163,7 +163,7 @@ export function Support({ applying=false, data, save, busy, admin = false }) {
   }
   return <div className="account-page help-page">
     {!admin && <>
-      <h2>Tiket bantuan</h2>
+      <h1 className="page-title">Tiket bantuan</h1>
       <div className="panel ticket-create">
         <h3>{applying?"Daftar sebagai seller":"Buat tiket baru"}</h3>
         {applying && <p>Admin akan memeriksa pengajuan dan menghubungi kamu lewat tiket ini. Akun seller dibuat terpisah setelah disetujui.</p>}
@@ -226,7 +226,7 @@ export function Policy({ privacy }) {
       <a href="#terms" aria-current={!privacy ? "page" : undefined}>Ketentuan layanan</a>
       <a href="#privacy" aria-current={privacy ? "page" : undefined}>Privasi</a>
     </div>
-    <h2>{privacy ? "Kebijakan privasi" : "Ketentuan layanan"}</h2>
+    <h1 className="page-title">{privacy ? "Kebijakan privasi" : "Ketentuan layanan"}</h1>
     <p className="local-note">Draf versi lokal. Gunakan data uji dan jangan lakukan transfer uang asli.</p>
     {privacy ? <>
       <h3>Data akun dan transaksi</h3>

@@ -168,6 +168,7 @@ export function BuyerThreads({
       { general: "general", order: "order", disputed: "reports" }[group] || "",
     );
   const [limit, more] = useState(20);
+  const Title = embedded ? "h2" : "h1";
   const recipient = (r) => (r.s === me ? r.buyer : r.s);
   const latest = (r) => r.messages.at(-1)?.t || r.id;
   const visible = rooms
@@ -195,7 +196,7 @@ export function BuyerThreads({
   return (
     <div className={"threads" + (embedded ? " thread-rail" : "")}>
       <div className="thread-head">
-        <h2>Pesan</h2>
+        <Title className="page-title">Pesan</Title>
         <a href="#discussion">
           <MessageCircle />
           Diskusi publik

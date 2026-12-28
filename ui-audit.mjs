@@ -178,7 +178,20 @@ export async function inspect({ p, a, s, state, base, browser, id }) {
           }
           if (role === "guest" && path === "register")
             await b.waitForSelector("input[name=email]");
-          if (path === pages[0] && role === "seller") {
+          // Desktop keeps the seller navigation on screen; small screens use the drawer.
+          if (path === pages[0] && role === "seller" && w >= 1024) {
+            const side = b.getByRole("navigation", { name: "Navigasi toko" });
+            await side.waitFor({ state: "visible" });
+            const fits = await side.evaluate(el => {
+              const box = el.getBoundingClientRect();
+              const main = document.querySelector(".seller-main").getBoundingClientRect();
+              return [...el.children].every(a => {
+                const r = a.getBoundingClientRect();
+                return r.top >= box.top && r.bottom <= box.bottom && r.right <= box.right;
+              }) && box.right <= main.left && Math.abs(box.top - main.top) < 1;
+            });
+            if (!fits) errors.push([role, w, "Navigasi toko keluar kotak"]);
+          } else if (path === pages[0] && role === "seller") {
             const trigger = b.getByRole("button", {
               name: "Menu seller",
             });
@@ -211,7 +224,7 @@ export async function inspect({ p, a, s, state, base, browser, id }) {
                 offsets.add("back button alignment");
               const footer = document.querySelector(".market-footer");
               const dock = document.querySelector(".mobile-dock");
-              if (footer && footer.getBoundingClientRect().bottom + (dock?.offsetHeight || 0) < innerHeight - 1)
+              if (footer?.offsetHeight && footer.getBoundingClientRect().bottom + (dock?.offsetHeight || 0) < innerHeight - 1)
                 offsets.add("gap after footer");
               if(main.dataset.page==="home" && main.querySelector(".listing-card") &&
                 !main.querySelector(".home-banner + .cats + .catalog-bar + .grid"))

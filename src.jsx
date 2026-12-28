@@ -511,7 +511,7 @@ function SellerProfile({ data, name, rooms, lastAction, reviews, compact }) {
     <div className="seller-profile">
       <Avatar name={name} />
       <div>
-        <b>{name.includes(" ") ? name : username(name)} <SellerBadge data={data} name={name}/></b>
+        <b role="heading" aria-level={1}>{name.includes(" ") ? name : username(name)} <SellerBadge data={data} name={name}/></b>
         <div className="seller-info">
           {!last && <span>Offline · Belum ada aktivitas</span>}
           {last > 0 && (
@@ -645,7 +645,7 @@ function Discussion({ blocked, notify, me, sellers, unread, refresh }) {
           <Users />
         </span>
         <div>
-          <h2>Diskusi Publik</h2>Semua pengguna bisa membaca pesan. Pesan otomatis dihapus setelah 7 hari.
+          <h1 className="page-title">Diskusi Publik</h1>Semua pengguna bisa membaca pesan. Pesan otomatis dihapus setelah 7 hari.
         </div>
       </div>
       <div className="discussion-account">Mengirim sebagai {username(me)}</div>
@@ -803,9 +803,9 @@ function Rekber({
       <div className="rekber-hub">
         {!d.simulation && !d.liveQris && <p>Transaksi baru belum tersedia.</p>}
         <div className="deal-heading">
-          <h2>
+          <h1 className="page-title">
             <ShieldCheck /> Rekber
-          </h2>
+          </h1>
           {buyers.includes(account) && (d.simulation || d.liveQris) && (
             <button className="active" onClick={() => go("rekber/buat")}>
               Buat Rekber
@@ -947,7 +947,7 @@ function Rekber({
   }
   return (
     <div className="panel narrow deal-form">
-      <h2>Buat Rekber</h2>
+      <h1 className="page-title">Buat Rekber</h1>
       <p>Pembeli {username(me)} · Dana ditahan hingga admin merilisnya.</p>
       <form id="new-deal" onSubmit={submit} onChange={e=>{
         if(e.target.name!=="agreed"){
@@ -1321,9 +1321,9 @@ function Payout({ seller, account, held, withdrawable, rules, simulation, save, 
 }
 
 const inboxTabs = [
-  ["general", "Chat Umum", "Belum ada percakapan sebelum pembelian."],
-  ["order", "Order", "Belum ada percakapan pesanan."],
-  ["disputed", "Disputed", "Tidak ada dispute aktif."],
+  ["general", "Chat umum", "Belum ada percakapan sebelum pembelian."],
+  ["order", "Pesanan", "Belum ada percakapan pesanan."],
+  ["disputed", "Dispute", "Tidak ada dispute aktif."],
 ];
 function roomGroup(r) {
   if (r.esc && activeReport(r)) return "disputed";
@@ -1713,8 +1713,11 @@ function App() {
       (["wallet", "checkout", "rekber"].includes(path) && kind !== "buyer"))
   )
     return (
-      <main>
+      <main className="market-main">
+        <div className="panel narrow blank-state">
+        <h1 className="page-title">{["login", "register"].includes(path) ? "Kamu sudah masuk" : "Halaman ini tidak tersedia untuk akunmu"}</h1>
         <a
+          className="button-link"
           href={
             kind === "admin"
               ? "#admin"
@@ -1726,6 +1729,7 @@ function App() {
           Kembali ke halaman akun
         </a>{" "}
         <button onClick={logout}>Keluar</button>
+        </div>
       </main>
     );
   const sellers = [...(d.baseSellers || seedSellers), ...(d.addedSellers || [])];
@@ -2136,6 +2140,7 @@ function App() {
             filters: [catalogFilters, setCatalogFilters],
           }}
           reset={home}
+          title={path === "favorites" || q.trim() ? "h1" : "h2"}
         />
         {path !== "favorites" && !q.trim() && !cat && (
           <div className="catalog-extras">
@@ -2188,6 +2193,7 @@ function App() {
       <>
         {back}
         <div className="wallet-page">
+          <h1 className="page-title">Saldo</h1>
           <div className="panel wallet-funds">
             <div className="wallet-summary">
               <Wallet aria-hidden="true" /> Saldo yang tersedia
@@ -2686,9 +2692,9 @@ function App() {
           <div className="panel conversation" key={route}>
             <div className="room-title">
               <div className="room-contact">
-                <h2>
+                <h1>
                   <Identity name={contact} avatar />
-                </h2>
+                </h1>
                 {role === "seller" ? (
                   <span>
                     Penerima <Identity name={r.s} />
@@ -3521,8 +3527,27 @@ function App() {
       );
     const pending = rooms.filter(r => r.s === seller && awaitingSeller(r)).length;
     const sellerIcons = [Package, PackagePlus, MessageCircle, Landmark, ShoppingBag, Store, Wallet];
-    content = (
+    const sellerNav = (
       <>
+        {[0, 1, 4, 2, 6, 3, 5].map(i => {
+          const Icon = sellerIcons[i];
+          return (
+            <a key={i} href={"#" + sellerRoutes[i]} aria-current={tab === i ? "page" : undefined}
+              onClick={() => sellerDrawer.current?.close()}>
+              <Icon /> {sellerLabels[i]}
+              {i === 4 && pending > 0 && <span className="nav-count">{pending}</span>}
+            </a>
+          );
+        })}
+        <a href={"#store/" + sellers.indexOf(seller)} onClick={() => sellerDrawer.current?.close()}>
+          <ArrowUpRight /> Lihat toko
+        </a>
+      </>
+    );
+    content = (
+      <div className="seller-shell">
+        <nav className="seller-side seller-links" aria-label="Navigasi toko">{sellerNav}</nav>
+        <div className="seller-main">
         <div className="seller-toolbar">
           <button aria-label="Menu seller" aria-haspopup="dialog" aria-controls="seller-navigation"
             onClick={() => sellerDrawer.current.showModal()}>
@@ -3539,22 +3564,10 @@ function App() {
               <div><span>Toko saya</span><b>{username(seller)}</b></div>
               <button aria-label="Tutup menu" onClick={() => sellerDrawer.current.close()}><X /></button>
             </div>
-            {[0, 1, 4, 2, 6, 3, 5].map(i => {
-              const Icon = sellerIcons[i];
-              return (
-                <a key={i} href={"#" + sellerRoutes[i]} aria-current={tab === i ? "page" : undefined}
-                  onClick={() => sellerDrawer.current.close()}>
-                  <Icon /> {sellerLabels[i]}
-                  {i === 4 && pending > 0 && <span className="nav-count">{pending}</span>}
-                </a>
-              );
-            })}
-            <a href={"#store/" + sellers.indexOf(seller)} onClick={() => sellerDrawer.current.close()}>
-              <ArrowUpRight /> Lihat toko
-            </a>
+            {sellerNav}
           </div>
         </dialog>
-        {title !== "Saldo" && <div className="banner seller-overview" data-expanded={showOverview}>
+        {[0, 3].includes(tab) && <div className="banner seller-overview" data-expanded={showOverview}>
           <div>
             <span>
               <Wallet /> Saldo toko
@@ -3589,7 +3602,7 @@ function App() {
         </div>}
         {!paused && inactivity >= 23*3600000 && inactivity < 86400000 &&
           <p role="status">Toko akan tutup otomatis pukul {time(d.sellerActivity[seller]+86400000)}. Lanjutkan aktivitas untuk tetap buka.</p>}
-        <div className="shop-access">
+        {(tab === 0 || tab === 5 || closed(seller)) && <div className="shop-access">
           <div>
             <b data-open={!closed(seller)} role="status">
               {d.shopStatus?.[seller] === "inactive" ? "Toko tutup otomatis" : paused ? "Toko ditutup manual" : !closed(seller) ? "Toko buka" :
@@ -3603,10 +3616,10 @@ function App() {
               paused ? "Toko aktif sesuai jam operasional." : "Toko ditutup. Pesanan lama tetap bisa diproses.")}>
             <Store /> {paused ? "Buka toko" : closed(seller) ? "Tutup manual" : "Tutup toko"}
           </button>
-        </div>
+        </div>}
         <div className="dash seller-dash">
           <div className="panel">
-            <h3>{!admin && tab === 0 ? "Produk saya" : title}</h3>
+            <h1 className="page-title">{tab === 0 ? "Produk saya" : title}</h1>
             {tab === 3 && (
               <div className="payout-explain">
                 <Clock />
@@ -3727,14 +3740,15 @@ function App() {
             )}
           </div>
         </div>
-      </>
+        </div>
+      </div>
     );
   } else if (path === "edit" && p && p.s === me)
     content = (
       <>
         {back}
         <div className="panel narrow">
-          <h2>Edit produk</h2>
+          <h1 className="page-title">Edit produk</h1>
           <Editor
             key={p.id}
             seller={p.s}
@@ -3869,7 +3883,11 @@ function App() {
             onDismiss={() => setOpenPayment(null)} />
         )}
         {content || (
-          <a href="#home">Produk tidak tersedia. Kembali ke katalog</a>
+          <div className="panel narrow blank-state">
+            <Package aria-hidden="true" />
+            <h1 className="page-title">{["product", "checkout"].includes(path) ? "Produk tidak tersedia" : "Halaman tidak ditemukan"}</h1>
+            <a className="button-link" href="#home">Kembali ke katalog</a>
+          </div>
         )}
       </main>
       {(!kind || kind === "buyer") &&

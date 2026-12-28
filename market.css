@@ -64,18 +64,18 @@
   margin-bottom: 12px;
   gap: 8px 12px;
 }
-.catalog-bar h2 {
+.catalog-bar :is(h1, h2) {
   display: flex;
   align-items: baseline;
   gap: 8px;
   font-size: clamp(18px, 2vw, 21px);
 }
-.catalog-bar h2,
+.catalog-bar :is(h1, h2),
 .market-filter h2,
 .product-headline h2 {
   margin: 0;
 }
-.catalog-bar h2 span {
+.catalog-bar :is(h1, h2) span {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -692,7 +692,7 @@
     position: absolute;
     top: 2px;
     right: 4px;
-    font-size: 10px;
+    font-size: 12px;
     min-width: 16px;
     padding: 1px 4px;
   }
@@ -790,7 +790,7 @@
     max-width: 40%;
   }
   .deal-list a > div:nth-child(2) span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .seller-dash .table-tools {
     display: grid;
@@ -964,7 +964,7 @@ output {
   background: #111c28ed;
   padding: 4px 8px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .shop-access {
   display: flex;

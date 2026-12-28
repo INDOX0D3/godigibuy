@@ -195,7 +195,7 @@ export function OrderHistory({ rooms, products, me, money, time }) {
   return (
     <section className="my-orders">
       <div className="history-heading">
-        <h2>Pesanan saya</h2>
+        <h1 className="page-title">Pesanan saya</h1>
         <label>
           <Search />
           <input

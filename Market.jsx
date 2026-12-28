@@ -345,6 +345,7 @@ export function Catalog({
   stores = [],
   external,
   reset,
+  title: Title = "h2",
 }) {
   const [local, set] = useState(""),
     [localSort, sortBy] = useState("Rekomendasi"),
@@ -432,9 +433,9 @@ export function Catalog({
       )}
       <div className="catalog-bar">
         {external ? (
-          <h2 tabIndex={-1}>
+          <Title tabIndex={-1}>
             {heading} <span>{results.length}</span>
-          </h2>
+          </Title>
         ) : (
           <label className="local-search">
             <Search />

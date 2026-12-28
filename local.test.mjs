@@ -104,7 +104,6 @@ try {
   await a.waitForSelector("dialog", { state: "hidden" });
   const s = await login("toko_uji");
   assert.equal((await state(s)).shopStatus.toko_uji, "open");
-  await button(s, "Menu seller");
   await s.getByRole("link", { name: "Profil Toko", exact: true }).click();
   await s.setInputFiles(".shop-editor input", "public/jett.webp");
   await button(s, "Simpan foto");
@@ -118,7 +117,6 @@ try {
   await button(s, "Terapkan jadwal Senin ke semua hari");
   await button(s, "Simpan informasi toko");
   await s.getByText("Informasi toko disimpan").waitFor();
-  await button(s, "Menu seller");
   await s.getByRole("link", { name: "Tambah produk", exact: true }).click();
   for (const [k, v] of Object.entries({
     name: "Produk uji",
@@ -439,7 +437,6 @@ try {
   await a.locator("td").getByText("Menunggu konfirmasi").waitFor();
   await s.goto(base + "#seller");
   await s.reload();
-  await button(s, "Menu seller");
   await s.getByRole("link",{name:"Saldo",exact:true}).click();
   await s.locator(".balance-strip").getByText("Rp200.000",{exact:true}).waitFor();
   await s.getByLabel("Filter riwayat saldo").selectOption("held");

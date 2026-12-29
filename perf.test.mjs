@@ -1,4 +1,4 @@
-// Isolated synthetic benchmark. Never attach to a running SilkPort instance.
+// Isolated synthetic benchmark. Never attach to a running GoDigiBuy instance.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

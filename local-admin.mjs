@@ -4,7 +4,7 @@ import { configuration } from "./config.mjs";
 
 const { production, host, port } = configuration();
 if (production || host !== "127.0.0.1" || port !== 3001)
-  throw Error("Launcher khusus SilkPort lokal di 127.0.0.1:3001.");
+  throw Error("Launcher khusus GoDigiBuy lokal di 127.0.0.1:3001.");
 const { server } = await import("./server.mjs");
 if (!server.listening) await once(server, "listening");
 const url = "http://127.0.0.1:3001";

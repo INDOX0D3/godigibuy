@@ -12,10 +12,10 @@ function Get-SilkPortServer {
         $url = "http://127.0.0.1:$($listener.LocalPort)"
         $page = Invoke-WebRequest -UseBasicParsing "$url/" -TimeoutSec 4 -MaximumRedirection 0
         $api = Invoke-RestMethod "$url/api" -TimeoutSec 4 -MaximumRedirection 0
-        if ($page.Content -notmatch '<title>SilkPort Market</title>' -or $null -eq $api.version -or ($api.simulation -eq $false -and !$api.liveQris)) {
-            throw "Tidak dapat memastikan identitas SilkPort lokal di $url."
+        if ($page.Content -notmatch '<title>GoDigiBuy</title>' -or $null -eq $api.version -or ($api.simulation -eq $false -and !$api.liveQris)) {
+            throw "Tidak dapat memastikan identitas GoDigiBuy lokal di $url."
         }
-        Write-Host "SilkPort lokal $url (PID $($process.Id))"
+        Write-Host "GoDigiBuy lokal $url (PID $($process.Id))"
         $process
     }
 }
@@ -25,7 +25,7 @@ if ($LASTEXITCODE) { exit 1 }
 $servers = @(Get-SilkPortServer | Sort-Object Id -Unique)
 if ($CheckOnly) { return }
 if ($servers.Count) {
-    if ((Read-Host 'Hentikan server SilkPort di atas dan jalankan versi terbaru? Ketik Y') -ne 'Y') { exit 0 }
+    if ((Read-Host 'Hentikan server GoDigiBuy di atas dan jalankan versi terbaru? Ketik Y') -ne 'Y') { exit 0 }
     foreach ($server in $servers) {
         if (!$server.HasExited) {
             Stop-Process -InputObject $server

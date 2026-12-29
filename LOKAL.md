@@ -1,4 +1,4 @@
-# SilkPort Market lokal
+# GoDigiBuy lokal
 
 Gunakan Node.js 26 di Windows. Dengan `SILKPORT_LOCAL_QRIS=1` dan `AUTOGOPAY_API_KEY` di `.env`, checkout, rekber dan top up memakai QRIS asli. Jangan mengekspos server lokal ini ke internet. Pencairan dan transfer bank tidak terhubung ke gateway.
 
@@ -6,11 +6,11 @@ Saat pertama dijalankan, database terpisah di `%LOCALAPPDATA%\SilkPortMarket\qri
 
 ## Menjalankan
 
-Di Windows, klik dua kali `Jalankan-SilkPort.cmd`. Setelah build, periksa daftar server SilkPort lokal di port 3000 dan 3001. Ketik Y lalu Enter untuk menggantinya dengan satu server di port 3001. Biarkan terminal terbuka. Launcher membuka beranda setelah API siap.
+Di Windows, klik dua kali `Jalankan-SilkPort.cmd`. Setelah build, periksa daftar server GoDigiBuy lokal di port 3000 dan 3001. Ketik Y lalu Enter untuk menggantinya dengan satu server di port 3001. Biarkan terminal terbuka. Launcher membuka beranda setelah API siap.
 
 Buka PowerShell di folder project dan jalankan `npm.cmd start`. Perintah ini membangun frontend dan menjalankan backend. Jika dependensi belum terpasang, jalankan `npm.cmd ci` dahulu. Gunakan `npm.cmd run serve` untuk menjalankan hasil build yang sudah ada. Cukup jalankan satu server pada port 3001.
 
-- Katalog di [SilkPort Market](http://127.0.0.1:3001/)
+- Katalog di [GoDigiBuy](http://127.0.0.1:3001/)
 - Login di [Masuk](http://127.0.0.1:3001/#login)
 - Dashboard di [Admin](http://127.0.0.1:3001/#admin)
 - Registrasi pembeli di [Daftar](http://127.0.0.1:3001/#register)

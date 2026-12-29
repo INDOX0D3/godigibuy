@@ -1,15 +1,15 @@
 /* Gaya bersama hasil rombak. Diimpor terakhir: token, komponen, lalu halaman. */
 :root {
-  --ui-ink: #111c28;
-  --ui-muted: #586577;
-  --ui-gold: #805a20;
+  --ui-ink: #172033;
+  --ui-muted: #737B8C;
+  --ui-gold: #8A5D00;
   --ui-gold-soft: #fbf5ea;
   --ui-surface: #fff;
   --ui-radius: 16px;
-  --ui-shadow: 0 1px 2px #111c280a, 0 6px 20px #111c280f;
+  --ui-shadow: 0 1px 2px #06183D0a, 0 6px 20px #06183D0f;
   --ui-tap: 44px;
 }
-body { background: #f5f6f8; }
+body { background: #F7F8FA; }
 
 /* Judul halaman: satu h1 per halaman */
 :is(.market-main, .auth-screen) .page-title {
@@ -59,7 +59,7 @@ body { background: #f5f6f8; }
   min-height: var(--ui-tap);
   padding: 0 16px;
   border-radius: 999px;
-  background: #e1bf86;
+  background: #F5B82E;
   color: var(--ui-ink);
 }
 .market-main .category-chips button { min-height: var(--ui-tap); font-size: 14px; }
@@ -235,25 +235,25 @@ body { background: #f5f6f8; }
 }
 
 /* Admin: warna dan logo sama dengan marketplace. div.ops mengalahkan admin.css. */
-div.ops { --ink: #111c28; --blue: #111c28; background: #f5f6f8; }
-div.ops .ops-rail { background: #111c28; }
+div.ops { --ink: #172033; --blue: #06183D; background: #F7F8FA; }
+div.ops .ops-rail { background: #03112E; }
 div.ops .ops-brand { padding-inline: 14px; gap: 8px; }
 div.ops .ops-brand .logo { color: #fff; font-size: 16px; gap: 6px; white-space: nowrap; }
 div.ops .ops-brand .logo svg { width: 28px; height: 28px; }
-div.ops .ops-brand .logo path:first-child { fill: #fff; }
-div.ops .ops-brand .logo > span { border: 0; padding: 0; font-size: inherit; letter-spacing: inherit; color: #c9a66b; }
-div.ops .ops-brand .logo + span { color: #e1bf86; border-color: #4a5563; }
+div.ops .ops-brand .logo .wordmark { color: #fff; }
+div.ops .ops-brand .logo rect { stroke: #ffffff40; stroke-width: 16; }
+div.ops .ops-brand .logo + span { color: #F5B82E; border-color: #4a5563; }
 div.ops #ops-links a { margin: 2px 0; padding: 10px 12px; }
-div.ops #ops-links a:hover { background: #1f2c3b; }
-div.ops #ops-links a[aria-current] { background: #2a3646; }
-div.ops #ops-links a[aria-current] svg { color: #e1bf86; }
+div.ops #ops-links a:hover { background: #0E2350; }
+div.ops #ops-links a[aria-current] { background: #16305F; }
+div.ops #ops-links a[aria-current] svg { color: #F5B82E; }
 div.ops .ops-group { margin: 18px 12px 8px; font-size: 11px; }
-div.ops .ops-add:hover { background: #27364a; }
-div.ops .ops-metrics button[aria-pressed="true"] { background: #111c28; border-color: #111c28; color: #fff; }
+div.ops .ops-add:hover { background: #16305F; }
+div.ops .ops-metrics button[aria-pressed="true"] { background: #06183D; border-color: #06183D; color: #fff; }
 div.ops :is(.ops-table, .ops-fees) { border: 0; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
 div.ops .ops-person > span { background: var(--ui-gold-soft); color: var(--ui-gold); }
 div.ops td a { color: var(--ui-gold); }
-div.ops :focus-visible { outline-color: #b88c45; }
+div.ops :focus-visible { outline-color: #DFA01B; }
 
 @media (max-width: 940px) {
   div.ops :is(.ops-brand button, .ops-bar button, #ops-links a, main button, main select, main input:not([type="checkbox"], [type="radio"])) { min-height: var(--ui-tap); }
@@ -284,3 +284,63 @@ div.ops :focus-visible { outline-color: #b88c45; }
   div.ops .ops-brand .logo svg { width: 22px; height: 22px; }
 }
 @media (min-width: 1024px) { .seller-shell .seller-dash .table-0 { min-width: 0; } }
+/* Logo: tulisan berupa SVG, tingginya mengikuti ukuran font .logo */
+:is(.logo, #_) > svg.wordmark { width: auto; height: 1em; margin: 0; }
+:is(.loading-market, .blank-state) > .brand-icon { width: 48px; height: 48px; }
+
+/* Header mobile sebelum login: tombol Masuk ringkas */
+@media (max-width: 740px) {
+  .market-header .tools:has(.sign-in) { gap: 6px; }
+  .market-header .tools > a.sign-in { position: relative; min-height: 34px; height: 34px; padding: 0 14px; font-size: 13px; font-weight: 600; }
+  .market-header .tools > a.sign-in::after { content: ""; position: absolute; inset: -5px 0; }
+}
+
+/* Animasi logo header: panah terbang seperti pesawat mengitari tulisan, lalu mendarat lagi */
+:is(.logo, #_) > svg.brand-flyer { position: absolute; top: 0; left: 0; margin: 0; overflow: visible; opacity: 0; pointer-events: none; offset-rotate: auto 45deg; }
+.logo { position: relative; }
+@keyframes brand-flight {
+  from { offset-distance: 0%; opacity: 1; }
+  to { offset-distance: 100%; opacity: 1; }
+}
+@keyframes brand-parked { from, to { opacity: 0; } }
+/* Tulisan tersapu muncul di belakang pesawat */
+@keyframes brand-reveal {
+  from { mask-position: 100% 0; }
+  to { mask-position: 0 0; }
+}
+/* Pesawat sedikit membesar saat berbelok di ujung, seperti mendekati kamera */
+@keyframes brand-depth {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.3); }
+}
+/* Main sekali: tunda 0,5 detik, terbang 6 detik dengan kecepatan tetap */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.market-header, .auth-screen) .logo[data-fly] > .brand-flyer { animation: brand-flight 6s linear .5s; }
+  :is(.market-header, .auth-screen) .logo[data-fly] > .brand-flyer path { transform-box: fill-box; transform-origin: center; animation: brand-depth 6s ease-in-out .5s; }
+  :is(.market-header, .auth-screen) .logo[data-fly] .brand-arrow { animation: brand-parked 6s linear .5s; }
+  :is(.market-header, .auth-screen) .logo[data-fly] > .wordmark {
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-size: 250% 100%;
+    mask-repeat: no-repeat;
+    animation: brand-reveal 2.9s linear .5s both;
+  }
+}
+
+/* Halaman masuk dan daftar: form muncul bertahap */
+.auth-screen .panel input { transition: border-color .2s, box-shadow .2s; }
+.auth-screen .panel input:focus { border-color: #F5B82E; box-shadow: 0 0 0 4px #F5B82E33; }
+.auth-screen button.active { transition: transform .2s, box-shadow .2s; }
+.auth-screen button.active:hover { border-color: var(--navy); }
+.auth-screen button.active:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 20px #06183D40; }
+@keyframes auth-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes auth-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-screen > .panel { animation: auth-rise .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .auth-screen .panel :is(h1, form > *) { animation: auth-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .auth-screen form > :nth-child(1) { animation-delay: .08s; }
+  .auth-screen form > :nth-child(2) { animation-delay: .14s; }
+  .auth-screen form > :nth-child(3) { animation-delay: .2s; }
+  .auth-screen form > :nth-child(4) { animation-delay: .26s; }
+  .auth-screen form > :nth-child(n+5) { animation-delay: .32s; }
+  .auth-screen .panel form > [role="alert"] { animation: auth-shake .4s; }
+}

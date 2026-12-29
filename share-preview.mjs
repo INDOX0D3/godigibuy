@@ -21,7 +21,7 @@ const gate = http.createServer((req, res) => {
   if (auth.length !== token.length || !timingSafeEqual(auth, token))
     return res
       .writeHead(401, {
-        "WWW-Authenticate": 'Basic realm="SilkPort Demo"',
+        "WWW-Authenticate": 'Basic realm="GoDigiBuy Demo"',
         "Cache-Control": "no-store",
       })
       .end();

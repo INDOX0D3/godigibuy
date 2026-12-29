@@ -30,7 +30,7 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
       title: meta.title || subject,
       message,
       details: meta.details || [],
-      ctaLabel: meta.ctaLabel || "Buka SilkPort Market",
+      ctaLabel: meta.ctaLabel || "Buka GoDigiBuy",
       ctaUrl,
       footnote: meta.footnote,
     });
@@ -57,10 +57,10 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
     enqueue(
       row.email,
       purpose,
-      verify ? "Verifikasi email SilkPort Market" : "Atur ulang password SilkPort Market",
+      verify ? "Verifikasi email GoDigiBuy" : "Atur ulang password GoDigiBuy",
       verify
         ? "Halo " + name + ", verifikasi email bersifat opsional. Akunmu sudah bisa digunakan. Klik tombol di bawah untuk memverifikasi alamat email ini."
-        : "Halo " + name + ", gunakan tombol di bawah dalam 30 menit untuk mengatur ulang kata sandi akun SilkPort Market kamu.",
+        : "Halo " + name + ", gunakan tombol di bawah dalam 30 menit untuk mengatur ulang kata sandi akun GoDigiBuy kamu.",
       purpose + "/" + token,
       origin || "http://127.0.0.1:" + port,
       expires,
@@ -162,8 +162,8 @@ export function setupMail({ app, db, query, port, sessions, transaction, credent
     const row = account(name);
     if (!row?.email || !row.alerts) return;
     // Keep details out of unverified inboxes. The destination still requires login.
-    const body = row.verified ? text : "Ada aktivitas baru di SilkPort Market. Masuk untuk memeriksanya.";
-    const safeMeta = row.verified ? meta : { badge: "Notifikasi", title: subject, ctaLabel: "Masuk ke SilkPort" };
+    const body = row.verified ? text : "Ada aktivitas baru di GoDigiBuy. Masuk untuk memeriksanya.";
+    const safeMeta = row.verified ? meta : { badge: "Notifikasi", title: subject, ctaLabel: "Masuk ke GoDigiBuy" };
     enqueue(row.email, "notice", subject, body, row.verified ? path : "login",
       origin || "http://127.0.0.1:" + port, Date.now() + 1440 * minute, safeMeta);
   }

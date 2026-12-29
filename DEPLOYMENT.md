@@ -1,4 +1,4 @@
-# SilkPort Market di Dokploy
+# Deploy GoDigiBuy
 
 Gunakan staging dengan akses terbatas dan data fiktif. Compose menjalankan mode production. Katalog baru kosong, impor file lokal diabaikan, checkout berbayar, Rekber baru dan top up simulasi ditolak server. Chat, pengelolaan produk dan fungsi akun tetap tersedia. Penarikan manual hanya mencatat keputusan admin. Jangan menerima uang atau rekening asli sebelum integrasi pembayaran dan rekonsiliasi diuji.
 
@@ -6,10 +6,10 @@ Untuk mencoba seluruh alur simulasi gunakan server lokal atau demo sementara dar
 
 ## Konfigurasi pertama
 
-1. Buat layanan **Docker Compose** dari repository di Dokploy. Pilih `./docker-compose.yml` dengan root proyek sebagai konteks build. Gunakan satu replika pada satu host dengan disk lokal persisten. Aktifkan **Isolated Deployments** agar Dokploy mengelola jaringan proxy.
-2. Di [Domains Dokploy](https://docs.dokploy.com/docs/core/docker-compose/domains), pilih service **market**, port internal **3001**, path `/`, HTTPS dan sertifikat yang valid. Arahkan DNS ke server. Pertahankan header Host asli, arahkan HTTP ke HTTPS dan batasi akses staging melalui proxy. Tidak perlu membuka 3001 di firewall. Terapkan batas laju permintaan di proxy, khususnya untuk autentikasi.
-3. Isi **Environment** di Dokploy menggunakan tabel berikut. Simpan rahasia di pengelola sandi dan batasi akses ke panel, log serta Docker daemon. Jangan memasukkan rahasia ke Git, parameter build, variabel VITE_, screenshot atau output Compose. Gunakan kredensial baru yang belum pernah dibagikan.
-4. Deploy. Periksa status healthy dan buka `/healthz` melalui domain HTTPS. Harapkan HTTP 200 dengan `{"ok":true}`. Coba login admin. Hapus kedua variabel admin dari Environment lalu lakukan redeploy. Pastikan login masih berhasil. Jika bootstrap diminta ulang, periksa volume sebelum membuat admin baru.
+1. Isi `.env` memakai tabel berikut. Jangan memasukkan rahasia ke Git.
+2. Jalankan `docker compose up -d --build --wait`. Aplikasi hanya terbuka di `127.0.0.1:3001` pada host.
+3. Publikasikan dengan `cloudflared tunnel --url http://127.0.0.1:3001`. Untuk domain sendiri, isi `SILKPORT_SITE_URL` dengan origin HTTPS domain tersebut.
+4. Buka `/healthz` melalui alamat publik, lalu coba login admin. Setelah berhasil, hapus kedua variabel admin dan jalankan ulang.
 
 | Variabel | Isi |
 | --- | --- |

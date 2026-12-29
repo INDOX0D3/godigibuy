@@ -6,7 +6,8 @@ const proxy = {
     changeOrigin: true,
     configure(proxy) {
       proxy.on("proxyReq", (out, req) => {
-        if (req.headers.origin === "http://" + req.headers.host)
+        const { host, origin } = req.headers;
+        if (origin === "http://" + host || origin === "https://" + host)
           out.setHeader("origin", target);
       });
     },
@@ -16,6 +17,7 @@ const proxy = {
 export default {
   server: {
     host: "127.0.0.1",
+    allowedHosts: [".trycloudflare.com"],
     proxy,
     fs: {
       deny: [
@@ -33,5 +35,5 @@ export default {
       ],
     },
   },
-  preview: { host: "127.0.0.1", proxy },
+  preview: { host: "127.0.0.1", allowedHosts: [".trycloudflare.com"], proxy },
 };

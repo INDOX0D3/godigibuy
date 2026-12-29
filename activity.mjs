@@ -5,7 +5,7 @@ export function orderNotice(mail, room, title, origin) {
   const text = "Pesanan #" + room.id + " · " + title + ". Buka ruang transaksi untuk melihat detail.";
   for (const person of new Set([room.buyer, room.s])) {
     if (person) {
-      mail.alert(person, title + " di SilkPort", text, "room/" + room.id, origin, {
+      mail.alert(person, title + " di GoDigiBuy", text, "room/" + room.id, origin, {
         badge: "Pesanan",
         title,
         details: [
@@ -25,7 +25,7 @@ export function activity(mail, data, actor, action, payload, origin) {
     const r = data.rooms[0];
     if (!r.price) return; // Opening an empty chat is not a message.
     const totalText = r.total ? "Rp" + Number(r.total).toLocaleString("id-ID") : null;
-    send(r.s, "Pesanan baru di SilkPort", "Pesanan #" + r.id + " dari " + username(r.buyer) + " menunggu tanggapanmu.", "room/" + r.id, {
+    send(r.s, "Pesanan baru di GoDigiBuy", "Pesanan #" + r.id + " dari " + username(r.buyer) + " menunggu tanggapanmu.", "room/" + r.id, {
       badge: "Orderan Masuk",
       title: "Ada pesanan baru masuk",
       details: [
@@ -52,12 +52,12 @@ export function activity(mail, data, actor, action, payload, origin) {
     const r = data.rooms.find(item => item.id === x.id);
     if (!r) return;
     if (x.message) {
-      const author = actor.role === "admin" ? "Admin SilkPort" : username(actor.name);
+      const author = actor.role === "admin" ? "Admin GoDigiBuy" : username(actor.name);
       const channel = r.price ? "chat pesanan" : "chat umum";
       for (const recipient of new Set([r.s, r.buyer])) {
         if (!recipient || recipient === actor.name) continue;
         send(recipient, "Pesan baru di " + channel, author + " mengirim pesan di " + channel +
-          ". Buka SilkPort untuk membacanya.", "room/" + r.id, {
+          ". Buka GoDigiBuy untuk membacanya.", "room/" + r.id, {
           badge: "Chat Baru",
           title: "Pesan baru di " + channel,
           details: [
@@ -68,7 +68,7 @@ export function activity(mail, data, actor, action, payload, origin) {
         });
       }
     } else if (x.rating) {
-      send(r.s, "Ulasan baru di SilkPort", "Pembeli memberi ulasan untuk pesanan #" + r.id + ".", "room/" + r.id);
+      send(r.s, "Ulasan baru di GoDigiBuy", "Pembeli memberi ulasan untuk pesanan #" + r.id + ".", "room/" + r.id);
     } else if (r.price) {
       const title = x.resolveReport ? "Laporan ditutup"
         : x.releaseFunds ? "Dana rekber dirilis"
@@ -94,11 +94,11 @@ export function activity(mail, data, actor, action, payload, origin) {
   } else if (action === "topup" || action === "adjustBalance") {
     const target = action === "adjustBalance" ? x.account : actor.name;
     const seller = mail.account(target)?.role === "seller";
-    send(target, "Pembaruan saldo SilkPort", action === "topup" ? "Top up saldo berhasil." : "Admin melakukan koreksi saldo.", seller ? "seller/withdraw" : "wallet");
+    send(target, "Pembaruan saldo GoDigiBuy", action === "topup" ? "Top up saldo berhasil." : "Admin melakukan koreksi saldo.", seller ? "seller/withdraw" : "wallet");
   } else if (action === "registerBank") {
     send(actor.name, "Rekening penarikan terdaftar", "Rekening penarikan toko sudah disimpan.", "seller/withdraw");
   } else if (action === "block" || action === "buyerStatus") {
     const target = action === "block" ? x.s : x.account;
-    send(target, "Status akun SilkPort", data.blocked.includes(target) ? "Akun dinonaktifkan." : "Akun diaktifkan kembali.", "login");
+    send(target, "Status akun GoDigiBuy", data.blocked.includes(target) ? "Akun dinonaktifkan." : "Akun diaktifkan kembali.", "login");
   }
 }

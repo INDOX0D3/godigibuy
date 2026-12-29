@@ -175,7 +175,7 @@
   place-items: center;
   position: absolute;
   inset: 0;
-  background: #111c288c;
+  background: #06183D8c;
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -479,7 +479,7 @@
   background: white;
   border-color: #e0e5ec;
   color: var(--navy);
-  box-shadow: 0 1px 3px #111c2810;
+  box-shadow: 0 1px 3px #06183D10;
   font-weight: 600;
 }
 .fav-blank.panel,
@@ -591,7 +591,7 @@
   background-size: auto 105%;
 }
 .seller-overview.banner:before {
-  background: linear-gradient(90deg, #101d29 55%, #101d29a8 84%, #101d2950);
+  background: linear-gradient(90deg, #03112E 55%, #03112Ea8 84%, #03112E50);
 }
 .seller-overview.banner > div {
   padding: 0 20px;
@@ -961,7 +961,7 @@ output {
 
 .listing-photo > .closed-shop {
   inset: auto auto 8px 8px;
-  background: #111c28ed;
+  background: #06183Ded;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;

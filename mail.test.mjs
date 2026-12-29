@@ -51,7 +51,7 @@ try {
   await click(p,"Daftar");
   await p.waitForSelector(".otp-card");
   const firstOtp = mailRow("register_otp");
-  assert.ok(firstOtp.html.includes("SilkPort") && firstOtp.html.includes(otp()));
+  assert.ok(firstOtp.html.includes("GoDigiBuy") && firstOtp.html.includes(otp()));
   assert.equal((await p.request.post(base + "api/login", {
     headers: { origin: new URL(base).origin },
     data: { name: "buyer_test", password },

@@ -1,20 +1,72 @@
-﻿import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, LockKeyhole, Eye, EyeOff, MailCheck, RotateCw } from "lucide-react";
-export function Brand({home}) {
+import { wordmark } from "./wordmark.js";
+export function BrandIcon() {
   return (
-          <a href="#home" className="logo" onClick={home}>
-            <svg viewBox="0 0 40 40">
-              <path
-                fill="#111c28"
-                d="M20 1 37 10 29 15 20 10 12 15 36 27 20 37 3 28 11 23 20 28 22 27 2 17 2 11Z"
-              />
-              <path
-                fill="#c9a66b"
-                d="M37 13 37 23 20 15 25 12 29 18Z M3 32 16 39 3 38Z"
-              />
-            </svg>
-            SilkPort<span>Market</span>
-          </a>
+    <svg className="brand-icon" viewBox="0 0 685 687" aria-hidden="true">
+      <rect width="685" height="687" rx="140" fill="#03112E" />
+      <g transform="translate(-624 -500)"><path fill="#fff" d="M1130 698A218.5 218.5 0 1 0 849 1027L910 965A133 133 0 1 1 1070 758Z"/>
+      <path className="brand-arrow" fill="#F5B82E" d="M900 1052L1052 899H926L1003 821H1183V1055H1106V958L1007 1057Q954 1068 900 1052Z"/></g>
+    </svg>
+  );
+}
+// Jalur terbang panah: lewat atas tulisan, putar di ujung kanan, balik lewat bawah.
+// Animasi hanya sekali tiap halaman dibuka atau di-refresh.
+let introPlayed = false;
+function useFlight() {
+  const link = useRef(null);
+  useLayoutEffect(() => {
+    const el = link.current;
+    if (introPlayed || !el.closest(".market-header, .auth-screen")) return;
+    const finish = (event) => {
+      if (event.animationName !== "brand-flight") return;
+      introPlayed = true;
+      delete el.dataset.fly;
+    };
+    const update = () => {
+      const [icon, flyer, word] = el.children;
+      const x = icon.getBoundingClientRect().left - el.getBoundingClientRect().left;
+      const y = icon.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      const size = icon.getBoundingClientRect().width;
+      if (!size) return;
+      const px = x + size * 0.61, py = y + size * 0.646;
+      const right = word.getBoundingClientRect().right - el.getBoundingClientRect().left;
+      // Lintasan menempel ke tulisan.
+      const box = word.getBoundingClientRect(), base = el.getBoundingClientRect().top;
+      const top = box.top - base - 6, bottom = box.bottom - base + 6;
+      flyer.style.width = (size * 283) / 685 + "px";
+      flyer.style.height = (size * 247) / 685 + "px";
+      // Tiap sambungan searah dengan garis sebelumnya supaya tidak patah.
+      const turn = ((bottom - top) * 2) / 3, end = right - 7;
+      flyer.style.offsetPath = `path("M${px} ${py} C${px + 6} ${py - 6} ${px + 10} ${top} ${px + 28} ${top} L${end} ${top} C${end + turn} ${top} ${end + turn} ${bottom} ${end} ${bottom} L${px + 22} ${bottom} C${x + 2} ${bottom} ${px - 14} ${py + 14} ${px} ${py}")`;
+      if (!introPlayed) el.dataset.fly = "";
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("animationend", finish);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("animationend", finish);
+      // Pindah halaman saat animasi berjalan juga dihitung sudah main.
+      if (el.dataset.fly !== undefined) introPlayed = true;
+    };
+  }, []);
+  return link;
+}
+export function Brand({home}) {
+  const link = useFlight();
+  return (
+    <a ref={link} href="#home" className="logo" onClick={home} aria-label="godigibuy.com, beranda">
+      <BrandIcon />
+      <svg className="brand-flyer" viewBox="900 821 283 247" aria-hidden="true">
+        <path transform="translate(0 0)" fill="#F5B82E" d="M900 1052L1052 899H926L1003 821H1183V1055H1106V958L1007 1057Q954 1068 900 1052Z" />
+      </svg>
+      <svg className="wordmark" viewBox={wordmark.viewBox} aria-hidden="true">
+        <path fill="currentColor" fillRule="evenodd" d={wordmark.ink} />
+        <path fill="#F5B82E" fillRule="evenodd" d={wordmark.gold} />
+      </svg>
+    </a>
   );
 }
 export async function logout() {
@@ -183,7 +235,7 @@ export function Auth({ post, route }) {
           <ArrowLeft /> Kembali ke katalog
         </a>
         <Brand />
-        <h1 className="page-title">{register ? "Buat akun" : "Masuk ke akun"}</h1>
+        <h1 key={"title-" + register} className="page-title">{register ? "Buat akun" : "Masuk ke akun"}</h1>
         <form
           key={String(register)}
           onSubmit={async (e) => {

@@ -352,7 +352,7 @@ export function AdminLayout({ d, tab, children, msg, chat, save, busy }) {
               </div>
               {page.key === "sellers" && !Object.hasOwn(d, "sellerBadges") && (
                 <p role="alert" className="badge-version-note">
-                  Backend yang aktif belum mendukung pengaturan badge. Jalankan ulang server SilkPort terbaru, lalu masuk kembali sebagai admin.
+                  Backend yang aktif belum mendukung pengaturan badge. Jalankan ulang server GoDigiBuy terbaru, lalu masuk kembali sebagai admin.
                 </p>
               )}
               {page.key === "fees" ? (

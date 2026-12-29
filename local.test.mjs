@@ -786,7 +786,7 @@ try {
       .all(subject).map(row => row.recipient);
     assert.deepEqual(recipients("Pesan baru di chat umum"), ["seller@example.test", "penguji@example.test"]);
     assert.ok(recipients("Pesan baru di chat pesanan").includes("seller@example.test"));
-    assert.ok(recipients("Pesanan baru di SilkPort").includes("seller@example.test"));
+    assert.ok(recipients("Pesanan baru di GoDigiBuy").includes("seller@example.test"));
     assert.ok(recipients("Pesanan berhasil dibuat").includes("penguji@example.test"));
     assert.equal(historyDb.prepare("SELECT count(*) n FROM outbox WHERE body LIKE '%Balasan dari toko%'").get().n, 0);
     const market = JSON.parse(historyDb.prepare("SELECT data FROM market WHERE id=1").get().data);

@@ -201,7 +201,7 @@ export function Support({ applying=false, data, save, busy, admin = false }) {
         </summary>
         <div className="ticket-thread">
           {t.messages.map((m,i) => <div className="support-entry" data-staff={m.admin} key={i}>
-            <div><b>{m.admin ? "Admin SilkPort" : username(t.owner)}</b>
+            <div><b>{m.admin ? "Admin GoDigiBuy" : username(t.owner)}</b>
               <time>{new Date(m.t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</time></div>
             <p>{m.text}</p>
           </div>)}
@@ -230,7 +230,7 @@ export function Policy({ privacy }) {
     <p className="local-note">Draf versi lokal. Gunakan data uji dan jangan lakukan transfer uang asli.</p>
     {privacy ? <>
       <h3>Data akun dan transaksi</h3>
-      <p>SilkPort menyimpan username, email, hash kata sandi, riwayat pesanan, saldo, chat, lampiran dan tiket bantuan. Rekening seller digunakan untuk penarikan manual. Data tersimpan di database server lokal.</p>
+      <p>GoDigiBuy menyimpan username, email, hash kata sandi, riwayat pesanan, saldo, chat, lampiran dan tiket bantuan. Rekening seller digunakan untuk penarikan manual. Data tersimpan di database server lokal.</p>
       <h3>Siapa yang bisa melihatnya?</h3>
       <p>Diskusi publik terlihat oleh pengguna yang masuk. Admin dapat memantau chat pesanan, menangani tiket dan melihat data akun serta rekening tujuan withdraw. Username pengulas disamarkan.</p>
       <h3>Penyimpanan pesan dan email</h3>

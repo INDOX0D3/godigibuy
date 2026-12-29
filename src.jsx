@@ -34,7 +34,7 @@ import { ReviewEditor, Stars, Destination, Transfer } from "./OrderTools.jsx";
 import DeliveryMessage, { ResolveReport } from "./DeliveryMessage.jsx";
 import { RatingStar } from "./RatingStar.jsx";
 import React, { useEffect, useState } from "react";
-import { Auth, Brand, logout } from "./auth.jsx";
+import { Auth, Brand, BrandIcon, logout } from "./auth.jsx";
 import { Account, Policy, Support } from "./Account.jsx";
 import { createRoot } from "react-dom/client";
 import { SellerOrders, Fulfill } from "./SellerOrders.jsx";
@@ -275,7 +275,7 @@ function PaymentStatus({ payment, open, onOpen, onDismiss, onUpdate }) {
         {status === "verifying" && <p role="status">Terima kasih! Kami sedang mencocokkan nominal dengan riwayat pembayaran. Jangan bayar ulang. {topup ? "Saldo akan masuk otomatis setelah nominal cocok." : "Pesanan akan dibuat setelah nominal cocok."}</p>}
         <div className={status === "pending" ? "qr-columns" : ""}>
           {status === "pending" && <div>
-            <QRCodeSVG className="qr-image" size={248} marginSize={4} value={qr} title="QRIS pembayaran SilkPort" />
+            <QRCodeSVG className="qr-image" size={248} marginSize={4} value={qr} title="QRIS pembayaran GoDigiBuy" />
             <div className="qris-clock"><Clock size={16}/> Sisa waktu <b role="timer" data-urgent={seconds <= 60}>{clock}</b></div>
             <p>Pembayaran akan otomatis dibatalkan apabila melewati batas waktu.</p>
           </div>}
@@ -690,7 +690,7 @@ function Discussion({ blocked, notify, me, sellers, unread, refresh }) {
               <div className={"bubble" + (m.who === who ? " mine" : "")}>
                 <b>
                   {m.role === "Admin" ? (
-                    "Admin SilkPort"
+                    "Admin GoDigiBuy"
                   ) : (
                     <Identity name={m.who} />
                   )}
@@ -1056,7 +1056,7 @@ function Rekber({
             size={172}
             marginSize={4}
             value={
-              "DEMO Rekber SilkPort " + username(target) + " " + money(total)
+              "DEMO Rekber GoDigiBuy " + username(target) + " " + money(total)
             }
           />
           <span>QRIS simulasi · Kode ini tidak menerima pembayaran.</span>
@@ -1685,7 +1685,7 @@ function App() {
     let box = document.querySelector(".messages");
     if (box) box.scrollTop = box.scrollHeight;
   }, [route, d?.rooms.find((r) => r.id == id)?.messages.length]);
-  if (!d) return <main className="loading-market" role="status" aria-label="Memuat SilkPort">{msg || <><div/>{[1,2,3,4].map(i=><span key={i}/>)}</>}</main>;
+  if (!d) return <main className="loading-market" role="status" aria-label="Memuat GoDigiBuy">{msg || <><BrandIcon /><div/>{[1,2,3,4].map(i=><span key={i}/>)}</>}</main>;
   const kind = d.user?.role;
   const closed = name => !!d.shopStatus?.[name] && d.shopStatus[name] !== "open";
   const paused = ["manual","inactive"].includes(d.shopStatus?.[seller]);
@@ -1742,7 +1742,7 @@ function App() {
         setOpenPayment(d.payment.ref);
         return false;
       }
-      if (qris && !d.automaticQris) throw Error("Jalankan ulang server SilkPort untuk mengaktifkan konfirmasi QRIS otomatis.");
+      if (qris && !d.automaticQris) throw Error("Jalankan ulang server GoDigiBuy untuk mengaktifkan konfirmasi QRIS otomatis.");
       if (qris && !qrisCode) throw Error("Kode unik belum tersedia. Perbarui server lokal sebelum membayar.");
       const submit = (version) => post({ version, action: operation,
         payload: qris ? { ...payload, qrisCode, qrisTotal:payload.total + qrisCode } : payload,
@@ -2584,7 +2584,7 @@ function App() {
                       marginSize={4}
                       title="Kode simulasi QRIS"
                       value={
-                        "DEMO SilkPort - bukan pembayaran QRIS - produk " +
+                        "DEMO GoDigiBuy - bukan pembayaran QRIS - produk " +
                         p.id +
                         " - " +
                         money(total)
@@ -2861,7 +2861,7 @@ function App() {
                       {(newDay || r.messages[i - 1].who !== m.who) && (
                         <b>
                           {m.who === "Admin" ? (
-                            "Admin SilkPort"
+                            "Admin GoDigiBuy"
                           ) : (
                             <Identity name={m.who} />
                           )}
@@ -3112,7 +3112,7 @@ function App() {
             }}>Periksa ulang ke gateway</button>}
           <details>
             <summary>Referensi</summary>
-            <small>SilkPort · {row.ref}</small>
+            <small>GoDigiBuy · {row.ref}</small>
             {row.transactionId && <small>Gateway · {row.transactionId}</small>}
             {row.orderId && <small>Order · {row.orderId}</small>}
           </details>
@@ -3821,9 +3821,9 @@ function App() {
                 <span>{money(wallet)}</span>
               </a>
             )}
-            <a aria-label="Favorit" onClick={home} href="#favorites">
+            {kind && <a aria-label="Favorit" onClick={home} href="#favorites">
               <Heart />
-            </a>
+            </a>}
             <a aria-label="Pesan" href={kind === "seller" ? "#seller/orders" : "#chat"}>
               <MessageCircle />
             </a>
@@ -3884,7 +3884,7 @@ function App() {
         )}
         {content || (
           <div className="panel narrow blank-state">
-            <Package aria-hidden="true" />
+            <BrandIcon />
             <h1 className="page-title">{["product", "checkout"].includes(path) ? "Produk tidak tersedia" : "Halaman tidak ditemukan"}</h1>
             <a className="button-link" href="#home">Kembali ke katalog</a>
           </div>
@@ -3918,7 +3918,7 @@ function App() {
               </div>
             </div>
             <div className="foot-base">
-              <span>&copy; {new Date().getFullYear()} SilkPort Market</span>
+              <span>&copy; {new Date().getFullYear()} GoDigiBuy</span>
               <a href="#terms">Ketentuan layanan</a>
               <a href="#privacy">Privasi</a>
               <button onClick={() => { document.querySelector("header .logo")?.focus(); window.scrollTo(0, 0); }}>Kembali ke atas <ArrowUp size={16}/></button>
@@ -4015,6 +4015,11 @@ function Editor({ p = {}, seller, d, save, finish, notify }) {
     setOptions((prev) => [...prev, { v: "", price: "", guarantee:{} }]);
     setVariantError("");
   }
+  // Harga ditampilkan dengan titik ribuan (10.000); server menerima angka biasa.
+  const rupiahInput = (value) => {
+    const digits = String(value ?? "").replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  };
   function updateVariant(index, field, value) {
     setOptions((prev) =>
       prev.map((o, i) => (i === index ? { ...o, [field]: value } : o)),
@@ -4043,13 +4048,12 @@ function Editor({ p = {}, seller, d, save, finish, notify }) {
           Harga (Rp)
           <input
             required
-            type="number"
-            min="1"
-            max={maxAmount}
+            type="text"
             inputMode="numeric"
-            placeholder={["10000", "100000", "200000"][i] || "Harga"}
-            value={option.price}
-            onChange={(e) => updateVariant(i, "price", e.target.value)}
+            autoComplete="off"
+            placeholder={["10.000", "100.000", "200.000"][i] || "Harga"}
+            value={rupiahInput(option.price)}
+            onChange={(e) => updateVariant(i, "price", rupiahInput(e.target.value))}
           />
         </label>}
         {i > 0 && (
@@ -4102,7 +4106,7 @@ function Editor({ p = {}, seller, d, save, finish, notify }) {
           return;
         }
         const variants = activeOptions.map(({guarantee,...o}) => ({
-          ...o, ...savedWarranty(guarantee), v:o.v.trim() || "Reguler", price:Number(o.price),
+          ...o, ...savedWarranty(guarantee), v:o.v.trim() || "Reguler", price:Number(String(o.price).replaceAll(".", "")),
           stock:o.stock==null || o.stock==="" ? undefined : Number(o.stock)
         }));
         const error = validateOptions(variants);
@@ -4175,8 +4179,8 @@ function Editor({ p = {}, seller, d, save, finish, notify }) {
       <fieldset className="editor-section">
         <legend>Harga &amp; Stok</legend>
         <label>{multiple ? "Harga variasi pertama (Rp)" : "Harga (Rp)"}
-          <input required name="price" type="number" min="1" max={maxAmount} inputMode="numeric"
-            placeholder="10000" value={options[0].price} onChange={e => updateVariant(0, "price", e.target.value)} />
+          <input required name="price" type="text" inputMode="numeric" autoComplete="off"
+            placeholder="10.000" value={rupiahInput(options[0].price)} onChange={e => updateVariant(0, "price", rupiahInput(e.target.value))} />
         </label>
         <label>{perVariant ? "Stok dihitung per variasi" : multiple ? "Stok bersama semua variasi" : "Stok"}
           <input required min="0" type={perVariant ? "hidden" : "number"} name="stock" inputMode="numeric" ref={stockField}

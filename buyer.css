@@ -127,7 +127,7 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  box-shadow: 0 1px 6px #101d291a;
+  box-shadow: 0 1px 6px #03112E1a;
 }
 .photo-dialog {
   max-width: 94vw;
@@ -439,7 +439,7 @@
 .store-cover {
   height: clamp(100px, 12vw, 160px);
   background: #101d2a url("/ship.webp") right 45% / auto 151% no-repeat;
-  border-bottom: 3px solid #c9a66b;
+  border-bottom: 3px solid #F5B82E;
 }
 .storefront .shop-heading {
   padding: 16px 24px;
@@ -514,7 +514,7 @@
   background: white;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 3px 12px #101d2908;
+  box-shadow: 0 3px 12px #03112E08;
 }
 .buyer-room .panel.conversation {
   display: flex;
@@ -1006,7 +1006,7 @@
   .market-main:has(> .account-layout, > .help-page) { max-width: 580px; }
 }
 .market-footer {
-  background: #111c28;
+  background: #03112E;
   color: #c9d2dc;
   font-size: 14px;
   padding: 36px 0 16px;
@@ -1020,12 +1020,13 @@
 }
 .foot-links .logo { color: white; font-size: 21px; width: fit-content; }
 .foot-links .logo svg { width: 32px; height: 32px; }
-.foot-links .logo path:first-child { fill: white; }
-.foot-links .logo span, .market-footer a:hover, .foot-base button:hover { color: #c9a66b; }
+.foot-links .logo .wordmark { color: #fff; }
+.foot-links .logo rect { stroke: #ffffff40; stroke-width: 16; }
+.market-footer a:hover, .foot-base button:hover { color: #F5B82E; }
 .foot-links p { max-width: 336px; line-height: 1.65; margin: 12px 0 0; }
 .foot-links strong { display: block; color: white; margin: 8px 0 12px; }
 .foot-links a:not(.logo) { display: block; width: fit-content; padding: 8px 0; color: inherit; }
-.foot-links a:not(.logo):hover { color: #c9a66b; text-decoration: underline; }
+.foot-links a:not(.logo):hover { color: #F5B82E; text-decoration: underline; }
 .foot-base {
   display: flex;
   flex-wrap: wrap;
@@ -1037,7 +1038,7 @@
   font-size: 13px;
 }
 .foot-base button { background: transparent; color: inherit; display: flex; gap: 8px; align-items: center; padding: 10px 0; border: none; font: inherit; }
-.market-footer :focus-visible { outline: 2px solid #c9a66b; outline-offset: 2px; }
+.market-footer :focus-visible { outline: 2px solid #F5B82E; outline-offset: 2px; }
 @media (max-width: 800px) {
   .foot-links { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .foot-links > div:first-child { grid-column: 1/-1; }
@@ -1085,7 +1086,7 @@ html:has(#seller-navigation[open]) { overflow: hidden; }
   background: white;
   overscroll-behavior: contain;
 }
-#seller-navigation::backdrop { background: #111c2866; }
+#seller-navigation::backdrop { background: #06183D66; }
 .seller-links { padding: 0 16px 24px; min-height: 100%; }
 .seller-links-title {
   padding: 20px 0;

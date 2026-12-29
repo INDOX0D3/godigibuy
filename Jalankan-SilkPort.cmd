@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo SilkPort Market - http://127.0.0.1:3001
+echo GoDigiBuy - http://127.0.0.1:3001
 call npm.cmd run build
 if errorlevel 1 (
   pause

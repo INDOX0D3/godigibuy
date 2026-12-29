@@ -282,7 +282,13 @@ setInterval(() => {
 const app = express();
 app.disable("x-powered-by");
 app.use((req, res, next) => {
-  const origin = origins.get(req.headers.host?.toLowerCase());
+  const name = req.headers.host?.toLowerCase() || "";
+  // Cloudflare quick tunnel: alamat acak. Ditutup saat QRIS asli aktif.
+  const origin =
+    origins.get(name) ||
+    (!liveQris && /^[a-z0-9-]+\.trycloudflare\.com$/.test(name)
+      ? "https://" + name
+      : undefined);
   if (
     !origin ||
     (!["GET", "HEAD"].includes(req.method) &&
@@ -862,7 +868,7 @@ app.use((err, req, res, next) => {
   });
 });
 export const server = app.listen(port, host, () =>
-  console.log("SilkPort " + (site || "http://" + host + ":" + port)),
+  console.log("GoDigiBuy " + (site || "http://" + host + ":" + port)),
 );
 for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => {
   server.close(() => {

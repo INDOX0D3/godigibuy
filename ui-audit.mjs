@@ -42,7 +42,7 @@ function checkDesktopRows(role) {
   const before = widths();
   const fixture = row.cloneNode(true);
   const detail = fixture.querySelector("details");
-  detail.querySelector("summary > span:not(.art)").firstChild.textContent = "SilkPort".repeat(20);
+  detail.querySelector("summary > span:not(.art)").firstChild.textContent = "GoDigiBuy".repeat(20);
   const description = document.createElement("p");
   description.textContent = "Deskripsi produk ".repeat(200) + "X".repeat(4000);
   detail.append(description);
